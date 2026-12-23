@@ -218,6 +218,12 @@ public class VersionModule {
             case "26.2":
                 serverVersion = ServerVersion.v26_2;
                 break;
+            default:
+                // Folia 移植版只支援 26.3 以上：沿用最新的 26.2 分支
+                if (serverVersionString.startsWith("26.")) {
+                    serverVersion = ServerVersion.v26_2;
+                }
+                break;
 
         }
     }

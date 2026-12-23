@@ -37,7 +37,6 @@ import java.util.concurrent.atomic.AtomicLong;
 import static nl.mtvehicles.core.Main.instance;
 import static nl.mtvehicles.core.Main.schedulerRun;
 import static nl.mtvehicles.core.infrastructure.modules.VersionModule.getServerVersion;
-import static nl.mtvehicles.core.movement.PacketHandler.isObjectPacket;
 
 /**
  * Class concerning the movement of vehicles
@@ -45,9 +44,9 @@ import static nl.mtvehicles.core.movement.PacketHandler.isObjectPacket;
 public class VehicleMovement {
     /**
      * Given steering packet, checked.
-     * @see PacketHandler#isObjectPacket(Object)
+     * @see Steering
      */
-    protected Object packet;
+    protected org.bukkit.Input input;
 
     /**
      * Player who is steering the vehicle.
@@ -98,13 +97,13 @@ public class VehicleMovement {
      * @param player Player who is steering the vehicle
      * @param packet Packet used for steering (will be checked)
      *
-     * @see PacketHandler#isObjectPacket(Object)
+     * @see Steering
      */
-    public void vehicleMovement(Player player, Object packet) {
+    public void vehicleMovement(Player player, org.bukkit.Input input) {
 
         //Do not continue if the correct packet has not been given
-        if (!isObjectPacket(packet)) return;
-        this.packet = packet;
+        if (input == null) return;
+        this.input = input;
 
         this.player = player;
         AtomicLong lastUsed = new AtomicLong(0L);
@@ -932,36 +931,7 @@ public class VehicleMovement {
      * @return True if player is jumping
      */
     protected boolean steerIsJumping(){
-        try {
-            ServerVersion version = getServerVersion();
-            Class<?> packetClass = packet.getClass();
-
-            if (version.isOlderOrEqualTo(ServerVersion.v1_21_R1)) {
-                String declaredMethod = "d";
-
-                if (version.isNewerOrEqualTo(ServerVersion.v1_20_R2) && version.isOlderThan(ServerVersion.v1_20_R4)) {
-                    declaredMethod = "e";
-                } else if (version.isNewerOrEqualTo(ServerVersion.v1_20_R4)) {
-                    declaredMethod = "f";
-                }
-                Method method = packetClass.getDeclaredMethod(declaredMethod);
-                return (Boolean) method.invoke(packet);
-            }
-
-            String inputMethod = "b";
-            String jumpMethod = "e";
-
-            if (version.isNewerOrEqualTo(ServerVersion.v26_1)) {
-                inputMethod = "input";
-                jumpMethod = "jump";
-            }
-
-            Object input = packetClass.getDeclaredMethod(inputMethod).invoke(packet);
-            return (boolean) input.getClass().getDeclaredMethod(jumpMethod).invoke(input);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-        return false;
+        return input != null && input.isJump();
     }
 
     /**
@@ -969,41 +939,9 @@ public class VehicleMovement {
      * @return Rotation from the packet
      */
     protected float steerGetXxa(){
-        try {
-            ServerVersion version = getServerVersion();
-            Class<?> packetClass = packet.getClass();
-
-            if (version.isOlderOrEqualTo(ServerVersion.v1_21_R1)) {
-                String declaredMethod = "b";
-
-                if (version.isNewerOrEqualTo(ServerVersion.v1_19_R3) && version.isOlderThan(ServerVersion.v1_20_R4)) {
-                    declaredMethod = "a";
-                }
-
-                Method method = packetClass.getDeclaredMethod(declaredMethod);
-                return (float) method.invoke(packet);
-            }
-
-            String inputMethod = "b";
-            String leftMethod = "c";
-            String rightMethod = "d";
-
-            if (version.isNewerOrEqualTo(ServerVersion.v26_1)) {
-                inputMethod = "input";
-                leftMethod = "left";
-                rightMethod = "right";
-            }
-
-            Object input = packetClass.getDeclaredMethod(inputMethod).invoke(packet);
-            if ((boolean) input.getClass().getDeclaredMethod(leftMethod).invoke(input)) {
-                return 1;
-            }
-            if ((boolean) input.getClass().getDeclaredMethod(rightMethod).invoke(input)) {
-                return -1;
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        if (input == null) return 0;
+        if (input.isLeft() && !input.isRight()) return 1;
+        if (input.isRight() && !input.isLeft()) return -1;
         return 0;
     }
 
@@ -1012,43 +950,9 @@ public class VehicleMovement {
      * @return Movement from the packet
      */
     protected float steerGetZza(){
-        try {
-            ServerVersion version = getServerVersion();
-            Class<?> packetClass = packet.getClass();
-
-            if (version.isOlderOrEqualTo(ServerVersion.v1_21_R1)) {
-                String declaredMethod = "c";
-
-                if (version.isNewerOrEqualTo(ServerVersion.v1_20_R2) && version.isOlderThan(ServerVersion.v1_20_R4)) {
-                    declaredMethod = "d";
-                } else if (version.isNewerOrEqualTo(ServerVersion.v1_20_R4)) {
-                    declaredMethod = "e";
-                }
-
-                Method method = packetClass.getDeclaredMethod(declaredMethod);
-                return (float) method.invoke(packet);
-            }
-
-            String inputMethod = "b";
-            String forwardMethod = "a";
-            String backwardMethod = "b";
-
-            if (version.isNewerOrEqualTo(ServerVersion.v26_1)) {
-                inputMethod = "input";
-                forwardMethod = "forward";
-                backwardMethod = "backward";
-            }
-
-            Object input = packetClass.getDeclaredMethod(inputMethod).invoke(packet);
-            if ((boolean) input.getClass().getDeclaredMethod(forwardMethod).invoke(input)) {
-                return 1;
-            }
-            if ((boolean) input.getClass().getDeclaredMethod(backwardMethod).invoke(input)) {
-                return -1;
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        if (input == null) return 0;
+        if (input.isForward() && !input.isBackward()) return 1;
+        if (input.isBackward() && !input.isForward()) return -1;
         return 0;
     }
 

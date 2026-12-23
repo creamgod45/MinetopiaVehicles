@@ -9,7 +9,6 @@ import nl.mtvehicles.core.infrastructure.enums.ServerVersion;
 import nl.mtvehicles.core.infrastructure.vehicle.Vehicle;
 import nl.mtvehicles.core.infrastructure.vehicle.VehicleUtils;
 import nl.mtvehicles.core.infrastructure.modules.ConfigModule;
-import org.apache.commons.lang.RandomStringUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
@@ -187,7 +186,7 @@ public class ItemUtils {
     }
 
     private static String generateLicencePlate() {
-        String plate = String.format("%s-%s-%s", RandomStringUtils.random(2, true, false), RandomStringUtils.random(2, true, false), RandomStringUtils.random(2, true, false));
+        String plate = String.format("%s-%s-%s", randomLetters(2), randomLetters(2), randomLetters(2));
         return plate.toUpperCase();
     }
 
@@ -421,5 +420,16 @@ public class ItemUtils {
                 .setNBT("mtvehicles.item", carUUID)
                 .toItemStack();
         return voucher;
+    }
+
+    /** 隨機英文字母（取代 commons-lang 的 RandomStringUtils，Folia 26.3 沒有附 commons-lang 2）。 */
+    private static String randomLetters(int n) {
+        String abc = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+        java.util.concurrent.ThreadLocalRandom r = java.util.concurrent.ThreadLocalRandom.current();
+        StringBuilder b = new StringBuilder(n);
+        for (int i = 0; i < n; i++) {
+            b.append(abc.charAt(r.nextInt(abc.length())));
+        }
+        return b.toString();
     }
 }
