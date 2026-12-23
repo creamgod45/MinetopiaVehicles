@@ -326,10 +326,10 @@ public class VehicleEdit extends MTVSubCommand {
         ItemStack item = player.getInventory().getItemInMainHand();
         ItemMeta meta = item.getItemMeta();
         if(valueStr.equalsIgnoreCase("true")) {
-            meta.addEnchant(Enchantment.ARROW_INFINITE, 1, true);
+            meta.addEnchant(Enchantment.INFINITY, 1, true);
             meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
         } else {
-            meta.removeEnchant(Enchantment.ARROW_INFINITE);
+            meta.removeEnchant(Enchantment.INFINITY);
             meta.removeItemFlags(ItemFlag.HIDE_ENCHANTS);
         }
         item.setItemMeta(meta);

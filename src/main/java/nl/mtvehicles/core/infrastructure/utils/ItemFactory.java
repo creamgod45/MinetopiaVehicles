@@ -13,7 +13,7 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.LeatherArmorMeta;
 import org.bukkit.inventory.meta.SkullMeta;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -113,7 +113,7 @@ public class ItemFactory {
         im.addItemFlags(ItemFlag.HIDE_ENCHANTS);
         im.addItemFlags(ItemFlag.HIDE_PLACED_ON);
         im.addItemFlags(ItemFlag.HIDE_UNBREAKABLE);
-        im.addItemFlags(ItemFlag.HIDE_POTION_EFFECTS);
+        im.addItemFlags(ItemFlag.HIDE_ADDITIONAL_TOOLTIP);
         this.item.setItemMeta(im);
         return this;
     }
@@ -139,14 +139,14 @@ public class ItemFactory {
     public ItemFactory setGlowing(boolean glowing){
         if (glowing) {
             try {
-                if (!this.item.getItemMeta().hasEnchant(Enchantment.ARROW_INFINITE))
+                if (!this.item.getItemMeta().hasEnchant(Enchantment.INFINITY))
                     addEnchantGlow();
             } catch (Exception e){
                 Main.logSevere("Unable to set glowing state to true.");
             }
         } else {
-            if (this.item.getItemMeta().hasEnchant(Enchantment.ARROW_INFINITE))
-                removeEnchantment(Enchantment.ARROW_INFINITE);
+            if (this.item.getItemMeta().hasEnchant(Enchantment.INFINITY))
+                removeEnchantment(Enchantment.INFINITY);
         }
         return this;
     }
@@ -154,7 +154,7 @@ public class ItemFactory {
     public ItemFactory addEnchantGlow() {
         ItemMeta im = this.item.getItemMeta();
         assert im != null;
-        im.addEnchant(Enchantment.ARROW_INFINITE, 1, true);
+        im.addEnchant(Enchantment.INFINITY, 1, true);
         im.addItemFlags(ItemFlag.HIDE_ENCHANTS);
         this.item.setItemMeta(im);
         return this;
