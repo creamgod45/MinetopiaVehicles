@@ -14,4 +14,4 @@
 - [x] F5 移動：載著玩家的盔甲架不能用 teleport()；用 NMS absSnapTo（已經有反射版的 teleportSeat）或 teleportAsync＋RETAIN_PASSENGERS。
 - [x] F6 VehicleUtils 的 world.getEntities() 全世界掃描（9 處）改成車牌 → 實體 UUID 索引，只在實體自己的排程上操作。
 - [x] F7 VehicleDataConfig 的 BukkitRunnable 存檔改非同步排程。
-- [ ] F8 plugin.yml 加 folia-supported: true；CI 加 Folia 實機開服檢查。
+- [x] F8 plugin.yml 加 folia-supported: true；CI 加 Folia 實機開服檢查。

@@ -3,6 +3,8 @@ on:
   push:
     branches: [ 'claude/**' ]
   workflow_dispatch:
+env:
+  FOLIA_VERSION: '26.3'
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -20,5 +22,50 @@ jobs:
             grep -hE '^\[ERROR\]' "$RUNNER_TEMP/compile.log" | head -80; exit 1; }
       - uses: actions/upload-artifact@v4
         with:
-          name: MTVehicles-${{ github.sha }}
+          name: MTVehicles-jar
           path: target/MTVehicles.jar
+
+  # 在真的 Folia 26.3 上開一次服：插件要能啟用、沒有錯誤。需要 repo 變數 MINECRAFT_EULA=true（同意 Minecraft EULA）。
+  folia-boot:
+    needs: build
+    if: vars.MINECRAFT_EULA == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: actions/download-artifact@v4
+        with:
+          name: MTVehicles-jar
+          path: server/plugins
+      - name: 下載 Folia ${{ env.FOLIA_VERSION }}
+        run: |
+          set -euo pipefail
+          json=$(curl -fsSL -H 'User-Agent: MTVehicles-Folia-CI' "https://fill.papermc.io/v3/projects/folia/versions/${FOLIA_VERSION}/builds/latest")
+          url=$(jq -r '.downloads["server:default"].url // empty' <<<"$json")
+          sha=$(jq -r '.downloads["server:default"].checksums.sha256 // empty' <<<"$json")
+          [ -n "$url" ] || { echo "找不到 Folia 下載網址：$json"; exit 1; }
+          curl -fsSL -H 'User-Agent: MTVehicles-Folia-CI' -o server/folia.jar "$url"
+          [ -z "$sha" ] || echo "$sha  server/folia.jar" | sha256sum -c -
+      - name: 開服
+        working-directory: server
+        run: |
+          set -uo pipefail
+          echo 'eula=true' > eula.txt
+          printf 'online-mode=false\nview-distance=4\nsimulation-distance=4\nmax-players=2\n' > server.properties
+          mkfifo in
+          (java -Xmx2G -jar folia.jar --nogui < in > server.log 2>&1 &) ; exec 3> in
+          for i in $(seq 1 240); do grep -q 'Done (' server.log && break; sleep 1; done
+          echo "vehicle version" >&3; sleep 3
+          echo "stop" >&3; sleep 15
+          cat server.log | tail -80
+          fail=0
+          grep -q 'Done (' server.log || { echo '::error::伺服器沒有啟動完成'; fail=1; }
+          grep -q 'Enabling MTVehicles' server.log || { echo '::error::MTVehicles 沒有被啟用'; fail=1; }
+          grep -q 'not supported' server.log && { echo '::error::MTVehicles 說版本不支援'; fail=1; }
+          if grep -nE 'ERROR\]: (Error occurred while enabling|Could not load).*MTVehicles|\[MTVehicles\].*(Exception|ERROR)' server.log; then
+            echo '::error::MTVehicles 開服時有錯誤'; fail=1
+          fi
+          exit $fail
