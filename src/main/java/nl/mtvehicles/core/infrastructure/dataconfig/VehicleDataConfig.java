@@ -9,7 +9,6 @@ import nl.mtvehicles.core.infrastructure.vehicle.VehicleUtils;
 import nl.mtvehicles.core.infrastructure.modules.ConfigModule;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
-import org.bukkit.scheduler.BukkitRunnable;
 
 import java.util.*;
 
@@ -21,7 +20,7 @@ public class VehicleDataConfig extends MTVConfig {
 
 
     private Map<String, ConfigurationSection> vehicleDataInMemory;
-    private BukkitRunnable saveTask;
+    private io.papermc.paper.threadedregions.scheduler.ScheduledTask saveTask;
 
 
     /**
@@ -51,13 +50,8 @@ public class VehicleDataConfig extends MTVConfig {
      * Start a task to save data to disk every 10 minutes
      */
     private void startAutoSaveTask() {
-        saveTask = new BukkitRunnable() {
-            @Override
-            public void run() {
-                saveToDisk();
-            }
-        };
-        saveTask.runTaskTimer(Main.instance, 20 * 60 * 10, 20 * 60 * 10);
+        // Folia：每 10 分鐘在全域排程存一次（存檔只動設定檔，不碰世界）
+        saveTask = org.bukkit.Bukkit.getGlobalRegionScheduler().runAtFixedRate(Main.instance, t -> saveToDisk(), 20 * 60 * 10, 20 * 60 * 10);
     }
 
     /**

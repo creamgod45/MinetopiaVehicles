@@ -39,7 +39,7 @@ public class ChatListener extends MTVListener {
         if (!ItemUtils.edit.get(player.getUniqueId() + ".kenteken")) return;
         event.setCancelled(true);
 
-        schedulerRun(() -> {
+        schedulerRun(player, () -> {
             ChatEvent api = (ChatEvent) getAPI();
             api.setMessage(realMessage);
             callAPI();
@@ -57,12 +57,12 @@ public class ChatListener extends MTVListener {
                 ItemUtils.edit.put(player.getUniqueId() + ".kenteken", false);
                 
                 if (event.isAsynchronous())
-                    schedulerRun(() -> MenuUtils.menuEdit(player));
+                    schedulerRun(player, () -> MenuUtils.menuEdit(player));
                 return;
             }
 
             if (event.isAsynchronous())
-                schedulerRun(() -> MenuUtils.menuEdit(player));
+                schedulerRun(player, () -> MenuUtils.menuEdit(player));
 
             ConfigModule.messagesConfig.sendMessage(player, Message.ACTION_CANCELLED);
             ItemUtils.edit.put(player.getUniqueId() + ".kenteken", false);
@@ -82,7 +82,7 @@ public class ChatListener extends MTVListener {
         if (!ItemUtils.edit.get(player.getUniqueId() + ".naam")) return;
         event.setCancelled(true);
 
-        schedulerRun(() -> {
+        schedulerRun(player, () -> {
             ChatEvent api = (ChatEvent) getAPI();
             api.setMessage(realMessage);
             callAPI();
@@ -99,7 +99,7 @@ public class ChatListener extends MTVListener {
                 
                 ItemUtils.edit.put(player.getUniqueId() + ".naam", false);
 
-                if (event.isAsynchronous()) schedulerRun(() -> MenuUtils.menuEdit(player));
+                if (event.isAsynchronous()) schedulerRun(player, () -> MenuUtils.menuEdit(player));
                 return;
             }
 
@@ -107,7 +107,7 @@ public class ChatListener extends MTVListener {
             ConfigModule.messagesConfig.sendMessage(player, Message.ACTION_CANCELLED);
             ItemUtils.edit.put(player.getUniqueId() + ".naam", false);
 
-            if (event.isAsynchronous()) schedulerRun(() -> MenuUtils.menuEdit(player));
+            if (event.isAsynchronous()) schedulerRun(player, () -> MenuUtils.menuEdit(player));
         });
     }
 
@@ -124,7 +124,7 @@ public class ChatListener extends MTVListener {
         if (!ItemUtils.edit.get(player.getUniqueId() + ".benzine")) return;
         event.setCancelled(true);
 
-        schedulerRun(() -> {
+        schedulerRun(player, () -> {
             ChatEvent api = (ChatEvent) getAPI();
             api.setMessage(realMessage);
             callAPI();
@@ -147,7 +147,7 @@ public class ChatListener extends MTVListener {
                 
                 ItemUtils.edit.put(player.getUniqueId() + ".benzine", false);
 
-                if (event.isAsynchronous()) schedulerRun(() -> MenuUtils.benzineEdit(player));
+                if (event.isAsynchronous()) schedulerRun(player, () -> MenuUtils.benzineEdit(player));
                 return;
             }
 
@@ -155,7 +155,7 @@ public class ChatListener extends MTVListener {
             ConfigModule.messagesConfig.sendMessage(player, Message.ACTION_CANCELLED);
             ItemUtils.edit.put(player.getUniqueId() + ".benzine", false);
 
-            if (event.isAsynchronous()) schedulerRun(() -> MenuUtils.benzineEdit(player));
+            if (event.isAsynchronous()) schedulerRun(player, () -> MenuUtils.benzineEdit(player));
         });
     }
 
@@ -172,7 +172,7 @@ public class ChatListener extends MTVListener {
         if (!ItemUtils.edit.get(player.getUniqueId() + ".benzineverbruik")) return;
         event.setCancelled(true);
 
-        schedulerRun(() -> {
+        schedulerRun(player, () -> {
             ChatEvent api = (ChatEvent) getAPI();
             api.setMessage(realMessage);
             callAPI();
@@ -195,7 +195,7 @@ public class ChatListener extends MTVListener {
                 
                 ItemUtils.edit.put(player.getUniqueId() + ".benzineverbruik", false);
 
-                if (event.isAsynchronous()) schedulerRun(() -> MenuUtils.benzineEdit(player));
+                if (event.isAsynchronous()) schedulerRun(player, () -> MenuUtils.benzineEdit(player));
                 return;
             }
 
@@ -203,7 +203,7 @@ public class ChatListener extends MTVListener {
             ConfigModule.messagesConfig.sendMessage(player, Message.ACTION_CANCELLED);
             ItemUtils.edit.put(player.getUniqueId() + ".benzine", false);
 
-            if (event.isAsynchronous()) schedulerRun(() -> MenuUtils.benzineEdit(player));
+            if (event.isAsynchronous()) schedulerRun(player, () -> MenuUtils.benzineEdit(player));
         });
     }
 
@@ -220,7 +220,7 @@ public class ChatListener extends MTVListener {
         if (!ItemUtils.edit.get(player.getUniqueId() + ".kofferbakRows")) return;
         event.setCancelled(true);
 
-        schedulerRun(() -> {
+        schedulerRun(player, () -> {
             ChatEvent api = (ChatEvent) getAPI();
             api.setMessage(realMessage);
             callAPI();
@@ -234,7 +234,7 @@ public class ChatListener extends MTVListener {
                 ItemUtils.edit.put(player.getUniqueId() + ".kofferbakRows", false);
 
                 if (event.isAsynchronous())
-                    Bukkit.getScheduler().runTask(Main.instance, () -> MenuUtils.trunkEdit(player));
+                    schedulerRun(player, () -> MenuUtils.trunkEdit(player));
                 return;
             }
 
@@ -252,7 +252,7 @@ public class ChatListener extends MTVListener {
             
             ItemUtils.edit.put(player.getUniqueId() + ".kofferbakRows", false);
 
-            if (event.isAsynchronous()) schedulerRun(() -> MenuUtils.trunkEdit(player));
+            if (event.isAsynchronous()) schedulerRun(player, () -> MenuUtils.trunkEdit(player));
         });
     }
 
@@ -269,7 +269,7 @@ public class ChatListener extends MTVListener {
         if (!ItemUtils.edit.get(player.getUniqueId() + ".acceleratieSpeed")) return;
         event.setCancelled(true);
 
-        schedulerRun(() -> {
+        schedulerRun(player, () -> {
             ChatEvent api = (ChatEvent) getAPI();
             api.setMessage(realMessage);
             callAPI();
@@ -292,14 +292,14 @@ public class ChatListener extends MTVListener {
                 
                 ItemUtils.edit.put(player.getUniqueId() + ".acceleratieSpeed", false);
 
-                if (event.isAsynchronous()) schedulerRun(() -> MenuUtils.speedEdit(player));
+                if (event.isAsynchronous()) schedulerRun(player, () -> MenuUtils.speedEdit(player));
                 return;
             }
 
             MenuUtils.speedEdit(player);
             ConfigModule.messagesConfig.sendMessage(player, Message.ACTION_CANCELLED);
             ItemUtils.edit.put(player.getUniqueId() + ".acceleratieSpeed", false);
-            if (event.isAsynchronous()) schedulerRun(() -> MenuUtils.speedEdit(player));
+            if (event.isAsynchronous()) schedulerRun(player, () -> MenuUtils.speedEdit(player));
         });
     }
 
@@ -316,7 +316,7 @@ public class ChatListener extends MTVListener {
         if (!ItemUtils.edit.get(player.getUniqueId() + ".maxSpeed")) return;
         event.setCancelled(true);
 
-        schedulerRun(() -> {
+        schedulerRun(player, () -> {
             ChatEvent api = (ChatEvent) getAPI();
             api.setMessage(realMessage);
             callAPI();
@@ -339,7 +339,7 @@ public class ChatListener extends MTVListener {
                 
                 ItemUtils.edit.put(player.getUniqueId() + ".maxSpeed", false);
 
-                if (event.isAsynchronous()) schedulerRun(() -> MenuUtils.speedEdit(player));
+                if (event.isAsynchronous()) schedulerRun(player, () -> MenuUtils.speedEdit(player));
                 return;
             }
 
@@ -347,7 +347,7 @@ public class ChatListener extends MTVListener {
             ConfigModule.messagesConfig.sendMessage(player, Message.ACTION_CANCELLED);
             ItemUtils.edit.put(player.getUniqueId() + ".maxSpeed", false);
 
-            if (event.isAsynchronous()) schedulerRun(() -> MenuUtils.speedEdit(player));
+            if (event.isAsynchronous()) schedulerRun(player, () -> MenuUtils.speedEdit(player));
         });
     }
 
@@ -364,7 +364,7 @@ public class ChatListener extends MTVListener {
         if (!ItemUtils.edit.get(player.getUniqueId() + ".brakingSpeed")) return;
         event.setCancelled(true);
 
-        schedulerRun(() -> {
+        schedulerRun(player, () -> {
             ChatEvent api = (ChatEvent) getAPI();
             api.setMessage(realMessage);
             callAPI();
@@ -387,7 +387,7 @@ public class ChatListener extends MTVListener {
                 
                 ItemUtils.edit.put(player.getUniqueId() + ".brakingSpeed", false);
 
-                if (event.isAsynchronous()) schedulerRun(() -> MenuUtils.speedEdit(player));
+                if (event.isAsynchronous()) schedulerRun(player, () -> MenuUtils.speedEdit(player));
                 return;
             }
 
@@ -395,7 +395,7 @@ public class ChatListener extends MTVListener {
             ConfigModule.messagesConfig.sendMessage(player, Message.ACTION_CANCELLED);
             ItemUtils.edit.put(player.getUniqueId() + ".brakingSpeed", false);
 
-            if (event.isAsynchronous()) schedulerRun(() -> MenuUtils.speedEdit(player));
+            if (event.isAsynchronous()) schedulerRun(player, () -> MenuUtils.speedEdit(player));
         });
     }
 
@@ -412,7 +412,7 @@ public class ChatListener extends MTVListener {
         if (!ItemUtils.edit.get(player.getUniqueId() + ".aftrekkenSpeed")) return;
         event.setCancelled(true);
 
-        schedulerRun(() -> {
+        schedulerRun(player, () -> {
             ChatEvent api = (ChatEvent) getAPI();
             api.setMessage(realMessage);
             callAPI();
@@ -435,7 +435,7 @@ public class ChatListener extends MTVListener {
                 
                 ItemUtils.edit.put(player.getUniqueId() + ".aftrekkenSpeed", false);
 
-                if (event.isAsynchronous()) schedulerRun(() -> MenuUtils.speedEdit(player));
+                if (event.isAsynchronous()) schedulerRun(player, () -> MenuUtils.speedEdit(player));
                 return;
             }
 
@@ -443,7 +443,7 @@ public class ChatListener extends MTVListener {
             ConfigModule.messagesConfig.sendMessage(player, Message.ACTION_CANCELLED);
             ItemUtils.edit.put(player.getUniqueId() + ".aftrekkenSpeed", false);
 
-            if (event.isAsynchronous()) schedulerRun(() -> MenuUtils.speedEdit(player));
+            if (event.isAsynchronous()) schedulerRun(player, () -> MenuUtils.speedEdit(player));
         });
     }
 
@@ -460,7 +460,7 @@ public class ChatListener extends MTVListener {
         if (!ItemUtils.edit.get(player.getUniqueId() + ".maxSpeedBackwards")) return;
         event.setCancelled(true);
 
-        schedulerRun(() -> {
+        schedulerRun(player, () -> {
             ChatEvent api = (ChatEvent) getAPI();
             api.setMessage(realMessage);
             callAPI();
@@ -483,7 +483,7 @@ public class ChatListener extends MTVListener {
                 
                 ItemUtils.edit.put(player.getUniqueId() + ".maxSpeedBackwards", false);
 
-                if (event.isAsynchronous()) schedulerRun(() -> MenuUtils.speedEdit(player));
+                if (event.isAsynchronous()) schedulerRun(player, () -> MenuUtils.speedEdit(player));
                 return;
             }
 
@@ -491,7 +491,7 @@ public class ChatListener extends MTVListener {
             ConfigModule.messagesConfig.sendMessage(player, Message.ACTION_CANCELLED);
             ItemUtils.edit.put(player.getUniqueId() + ".maxSpeedBackwards", false);
 
-            if (event.isAsynchronous()) schedulerRun(() -> MenuUtils.speedEdit(player));
+            if (event.isAsynchronous()) schedulerRun(player, () -> MenuUtils.speedEdit(player));
         });
     }
 
@@ -508,7 +508,7 @@ public class ChatListener extends MTVListener {
         if (!ItemUtils.edit.get(player.getUniqueId() + ".rotateSpeed")) return;
         event.setCancelled(true);
 
-        schedulerRun(() -> {
+        schedulerRun(player, () -> {
             ChatEvent api = (ChatEvent) getAPI();
             api.setMessage(realMessage);
             callAPI();
@@ -531,7 +531,7 @@ public class ChatListener extends MTVListener {
                 
                 ItemUtils.edit.put(player.getUniqueId() + ".rotateSpeed", false);
 
-                if (event.isAsynchronous()) schedulerRun(() -> MenuUtils.speedEdit(player));
+                if (event.isAsynchronous()) schedulerRun(player, () -> MenuUtils.speedEdit(player));
                 return;
             }
 
@@ -539,7 +539,7 @@ public class ChatListener extends MTVListener {
             ConfigModule.messagesConfig.sendMessage(player, Message.ACTION_CANCELLED);
             ItemUtils.edit.put(player.getUniqueId() + ".rotateSpeed", false);
 
-            if (event.isAsynchronous()) schedulerRun(() -> MenuUtils.speedEdit(player));
+            if (event.isAsynchronous()) schedulerRun(player, () -> MenuUtils.speedEdit(player));
         });
     }
 

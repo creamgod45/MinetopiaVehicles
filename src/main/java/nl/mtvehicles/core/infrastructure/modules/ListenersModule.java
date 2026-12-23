@@ -25,6 +25,7 @@ public class ListenersModule {
         Main.instance.registerListener(new VehicleOtherDamageListener());
         Main.instance.registerListener(new JoinListener());
         Main.instance.registerListener(new nl.mtvehicles.core.movement.Steering());
+        Main.instance.registerListener(new nl.mtvehicles.core.infrastructure.vehicle.VehicleIndex());
         Main.instance.registerListener(new VehicleVoucherListener());
         Main.instance.registerListener(new InventoryCloseListener());
         Main.instance.registerListener(new JerryCanClickListener());

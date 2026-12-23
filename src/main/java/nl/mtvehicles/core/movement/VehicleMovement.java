@@ -148,13 +148,13 @@ public class VehicleMovement {
 
             if (!VehicleData.isVehicleDestroyed(license)) {
                 if ((boolean) ConfigModule.defaultConfig.get(DefaultConfig.Option.EXPLODING_VEHICLE)) {
-                    Bukkit.getScheduler().runTask(instance, () -> {
+                    schedulerRun(standMain, () -> {
                         standMain.getLocation().add(0, 0,0).createExplosion(2);
                         VehicleData.markVehicleAsDestroyed(license);
                     });
                 }
                 if ((boolean) ConfigModule.defaultConfig.get(DefaultConfig.Option.DESTRUCTIBLE_VEHICLE)) {
-                    Bukkit.getScheduler().runTask(instance, () -> {
+                    schedulerRun(standMain, () -> {
                         String l = license;
                         VehicleUtils.despawnVehicle(l);
                         VehicleUtils.getVehicle(l).delete();
@@ -168,8 +168,8 @@ public class VehicleMovement {
         if ((boolean) ConfigModule.defaultConfig.get(DefaultConfig.Option.HEADLIGHTS_ENABLED) && getServerVersion().isNewerOrEqualTo(ServerVersion.v1_17_R1)){headlightsEnabled = true;}
 
 
-        schedulerRun(() -> {
-            standSkin.teleport(new Location(standMain.getLocation().getWorld(), standMain.getLocation().getX(), standMain.getLocation().getY(), standMain.getLocation().getZ(), standMain.getLocation().getYaw(), standMain.getLocation().getPitch()));
+        schedulerRun(player, () -> {
+            snap(standSkin, new Location(standMain.getLocation().getWorld(), standMain.getLocation().getX(), standMain.getLocation().getY(), standMain.getLocation().getZ(), standMain.getLocation().getYaw(), standMain.getLocation().getPitch()));
             if (DependencyModule.isDependencyEnabled(SoftDependency.WORLD_GUARD)){
                 Set<String> newRegions = DependencyModule.worldGuard.getRegionNames(standMain.getLocation());
                 if (VehicleData.lastRegions.containsKey(license)){
@@ -189,10 +189,10 @@ public class VehicleMovement {
                         if (event.isCancelled()) {
                             player.getVehicle().eject();
                             VehicleData.speed.put(license, 0.0);;
-                            Bukkit.getScheduler().runTaskLater(Main.instance, () -> {
-                                standMain.teleport(new Location(player.getWorld(), player.getLocation().getX(), standMain.getLocation().getY(), player.getLocation().getZ()));
-                                standSkin.teleport(new Location(player.getWorld(), player.getLocation().getX(), standSkin.getLocation().getY(), player.getLocation().getZ()));
-                            }, 5L);
+                            standMain.getScheduler().runDelayed(Main.instance, t -> {
+                                snap(standMain, new Location(player.getWorld(), player.getLocation().getX(), standMain.getLocation().getY(), player.getLocation().getZ()));
+                                snap(standSkin, new Location(player.getWorld(), player.getLocation().getX(), standSkin.getLocation().getY(), player.getLocation().getZ()));
+                            }, null, 5L);
                             return;
                         }
 
@@ -205,10 +205,10 @@ public class VehicleMovement {
                         if (event.isCancelled()) {
                             player.getVehicle().eject();
                             VehicleData.speed.put(license, 0.0);
-                            Bukkit.getScheduler().runTaskLater(Main.instance, () -> {
-                                standMain.teleport(new Location(player.getWorld(), player.getLocation().getX(), standMain.getLocation().getY(), player.getLocation().getZ()));
-                                standSkin.teleport(new Location(player.getWorld(), player.getLocation().getX(), standSkin.getLocation().getY(), player.getLocation().getZ()));
-                            }, 5L);
+                            standMain.getScheduler().runDelayed(Main.instance, t -> {
+                                snap(standMain, new Location(player.getWorld(), player.getLocation().getX(), standMain.getLocation().getY(), player.getLocation().getZ()));
+                                snap(standSkin, new Location(player.getWorld(), player.getLocation().getX(), standSkin.getLocation().getY(), player.getLocation().getZ()));
+                            }, null, 5L);
                             return;
                         }
                     }
@@ -224,8 +224,8 @@ public class VehicleMovement {
             if (VehicleData.seatsize.get(license + "addon") != null) {
                 for (int i = 1; i <= VehicleData.seatsize.get(license + "addon"); i++) {
                     ArmorStand standAddon = VehicleData.autostand.get("MTVEHICLES_ADDON" + i + "_" + license);
-                    //schedulerRun(() -> standAddon.teleport(standMain.getLocation()));
-                    standAddon.teleport(standMain.getLocation());
+                    //schedulerRun(player, () -> snap(standAddon, standMain.getLocation()));
+                    snap(standAddon, standMain.getLocation());
                 }
             }
 
@@ -239,7 +239,7 @@ public class VehicleMovement {
                 if (System.currentTimeMillis() - lastUsed.get() >= Long.parseLong(ConfigModule.defaultConfig.get(DefaultConfig.Option.HORN_COOLDOWN).toString()) * 1000L) {
                     HornUseEvent api = new HornUseEvent(license);
                     api.setPlayer(player);
-                    schedulerRun(api::call);
+                    schedulerRun(player, api::call);
 
                     if (!api.isCancelled()){
                         standMain.getWorld().playSound(standMain.getLocation(), Objects.requireNonNull(ConfigModule.defaultConfig.get(DefaultConfig.Option.HORN_TYPE).toString()), 0.9f, 1f);
@@ -306,7 +306,7 @@ public class VehicleMovement {
      * Rotate the vehicle to a specified yaw
      */
     protected void rotateVehicle(float yaw){
-        schedulerRun(() -> {
+        schedulerRun(player, () -> {
             standMain.setRotation(yaw, standMain.getLocation().getPitch());
             standMainSeat.setRotation(yaw, standMain.getLocation().getPitch());
             standSkin.setRotation(yaw, standMain.getLocation().getPitch());
@@ -692,6 +692,12 @@ public class VehicleMovement {
      * @param loc Location where the seat will be teleported to
      */
     @VersionSpecific
+    /** Folia 不允許 Entity#teleport：在擁有它的區域執行緒上用 NMS 直接設定位置（和座椅同一種做法）。 */
+    protected void snap(ArmorStand stand, Location loc){
+        if (stand == null) return;
+        teleportSeat(stand, loc);
+    }
+
     protected void teleportSeat(ArmorStand seat, Location loc){
         try {
             ServerVersion version = getServerVersion();
@@ -730,7 +736,7 @@ public class VehicleMovement {
      * @param pitch Pitch of the location
      */
     protected void teleportSeat(Object seat, double x, double y, double z, float yaw, float pitch){
-        schedulerRun(() -> {
+        schedulerRun(player, () -> {
             try {
                 Method method = seat.getClass().getSuperclass().getSuperclass().getDeclaredMethod(getTeleportMethod(), double.class, double.class, double.class, float.class, float.class);
                 method.invoke(seat, x, y, z, yaw, pitch);
@@ -787,7 +793,7 @@ public class VehicleMovement {
                     if (VehicleData.fallDamage.get(license) == null){
                         double damageAmount = ((double) ConfigModule.defaultConfig.get(DefaultConfig.Option.HELICOPTER_FALL_DAMAGE) <= 0) ?
                                 (double) DefaultConfig.Option.HELICOPTER_FALL_DAMAGE.getDefaultValue() : (double) ConfigModule.defaultConfig.get(DefaultConfig.Option.HELICOPTER_FALL_DAMAGE);
-                        schedulerRun(() -> {
+                        schedulerRun(player, () -> {
                             player.damage(damageAmount);
                             if (VehicleData.seatsize.get(license) != null) { //Damage all passengers too
                                 for (int i = 2; i <= VehicleData.seatsize.get(license); i++) {
@@ -892,7 +898,7 @@ public class VehicleMovement {
         float yawAdd = (isFalling) ? 5 : 15;
         if (extremeFalling) yawAdd = 0;
         final Location loc = new Location(standMain.getWorld(), xvp, standMain.getLocation().getY() + yOffset, zvp, standRotors.getLocation().getYaw() + yawAdd, standRotors.getLocation().getPitch());
-        schedulerRun(() -> standRotors.teleport(loc));
+        schedulerRun(player, () -> snap(standRotors, loc));
     }
 
     /**
@@ -901,7 +907,7 @@ public class VehicleMovement {
      */
     protected void pushVehicleUp(double plus){
         final Location newLoc = new Location(standMain.getLocation().getWorld(), standMain.getLocation().getX(), standMain.getLocation().getY() + plus, standMain.getLocation().getZ(), standMain.getLocation().getYaw(), standMain.getLocation().getPitch());
-        schedulerRun(() -> standMain.teleport(newLoc));
+        schedulerRun(player, () -> snap(standMain, newLoc));
     }
 
     /**
@@ -980,10 +986,10 @@ public class VehicleMovement {
 
         TankShootEvent api = new TankShootEvent(license);
         api.setPlayer(player);
-        schedulerRun(api::call);
+        schedulerRun(player, api::call);
         if (api.isCancelled()) return;
 
-        schedulerRun(() -> {
+        schedulerRun(player, () -> {
             TNTPrimed tnt = loc.getWorld().spawn(loc, TNTPrimed.class);
             tnt.setFuseTicks(20);
             tnt.setVelocity(stand.getLocation().getDirection().multiply(3.0));
@@ -1015,7 +1021,7 @@ public class VehicleMovement {
 
         if(loc.getBlock().getType().equals(Material.AIR)){
             loc.getBlock().setType(Material.getMaterial("LIGHT"));
-            Bukkit.getScheduler().runTaskLater(instance, () -> loc.getBlock().setType(Material.AIR), 10L);
+            Bukkit.getRegionScheduler().runDelayed(instance, loc, t -> loc.getBlock().setType(Material.AIR), 10L);
         }
     }
 }

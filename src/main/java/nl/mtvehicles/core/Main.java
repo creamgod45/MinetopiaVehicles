@@ -130,7 +130,17 @@ public class Main extends JavaPlugin {
      * Run a task using a bukkit scheduler
      */
     public static void schedulerRun(Runnable task){
-        Bukkit.getScheduler().runTask(instance, task);
+        // Folia：沒有實體的工作放全域排程
+        Bukkit.getGlobalRegionScheduler().execute(instance, task);
+    }
+
+    /** Folia：在實體所在的區域執行緒上跑；已經在那個執行緒上就直接跑。 */
+    public static void schedulerRun(org.bukkit.entity.Entity entity, Runnable task){
+        if (Bukkit.isOwnedByCurrentRegion(entity)) {
+            task.run();
+        } else {
+            entity.getScheduler().run(instance, t -> task.run(), null);
+        }
     }
 
     /**

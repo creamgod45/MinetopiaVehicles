@@ -333,8 +333,8 @@ public final class VehicleUtils {
     @Nullable
     public static Player getCurrentDriver(String licensePlate){
         Player driver = null;
-        for (World world : Bukkit.getServer().getWorlds()) {
-            for (Entity entity : world.getEntities()) {
+        {
+            for (Entity entity : VehicleIndex.all(licensePlate)) {
                 if (entity.getCustomName() != null && entity.getCustomName().contains("MAINSEAT_" + licensePlate)) {
                     driver = (Player) entity.getPassenger();
                 }
@@ -601,10 +601,10 @@ public final class VehicleUtils {
     public static void pickupVehicle(String license, Player player) {
         Vehicle vehicle = getVehicle(license);
         if (vehicle == null) {
-            for (World world : Bukkit.getServer().getWorlds()) {
-                for (Entity entity : world.getEntities()) {
+            {
+                for (Entity entity : VehicleIndex.all(license)) {
                     if (entity.getCustomName() != null && entity.getCustomName().contains(license)) {
-                        entity.remove();
+                        Main.schedulerRun(entity, entity::remove);
                     }
                 }
             }
@@ -619,8 +619,8 @@ public final class VehicleUtils {
         }
 
         if (vehicle.isOwner(player) && !((boolean) ConfigModule.defaultConfig.get(DefaultConfig.Option.CAR_PICKUP)) || player.hasPermission("mtvehicles.oppakken")) {
-            for (World world : Bukkit.getServer().getWorlds()) {
-                for (Entity entity : world.getEntities()) {
+            {
+                for (Entity entity : VehicleIndex.near(license)) {
                     if (entity.getCustomName() != null && entity.getCustomName().contains(license)) {
                         ArmorStand test = (ArmorStand) entity;
                         if (test.getCustomName().contains("MTVEHICLES_SKIN_" + license)) {
@@ -673,10 +673,10 @@ public final class VehicleUtils {
     public static void teleportVehicle(String licensePlate, Location location) throws IllegalArgumentException {
         if (!existsByLicensePlate(licensePlate)) throw new IllegalArgumentException("Vehicle does not exists.");
 
-        for (World world : Bukkit.getServer().getWorlds()) {
-            for (Entity entity : world.getEntities()) {
+        {
+            for (Entity entity : VehicleIndex.all(licensePlate)) {
                 if (entity.getCustomName() != null && entity.getCustomName().contains(licensePlate)) {
-                    entity.teleport(location);
+                    Main.schedulerRun(entity, () -> entity.teleportAsync(location));
                 }
             }
         }
@@ -698,10 +698,10 @@ public final class VehicleUtils {
                 trunkViewer.closeInventory();
             }
 
-            for (World world : Bukkit.getServer().getWorlds()) {
-                for (Entity entity : world.getEntities()) {
+            {
+                for (Entity entity : VehicleIndex.all(licensePlate)) {
                     if (entity.getCustomName() != null && entity.getCustomName().contains(licensePlate) && entity.getCustomName().contains("MTVEHICLES")) {
-                        entity.remove();
+                        Main.schedulerRun(entity, entity::remove);
                         despawned++;
                     }
                 }
@@ -728,9 +728,9 @@ public final class VehicleUtils {
                 trunkViewer.closeInventory();
             }
 
-            for (Entity entity : world.getEntities()) {
-                if (entity.getCustomName() != null && entity.getCustomName().contains(licensePlate)) {
-                    entity.remove();
+            for (Entity entity : VehicleIndex.all(licensePlate)) {
+                if (entity.getWorld().equals(world) && entity.getCustomName() != null && entity.getCustomName().contains(licensePlate)) {
+                    Main.schedulerRun(entity, entity::remove);
                     despawned++;
                 }
             }
@@ -747,8 +747,8 @@ public final class VehicleUtils {
     public static List<String> getAllSpawnedVehiclePlates(){
         List<String> list = new ArrayList<>();
 
-        for (World world : Bukkit.getServer().getWorlds()) {
-            for (Entity entity : world.getEntities()) {
+        {
+            for (Entity entity : VehicleIndex.every(null)) {
                 if (entity.getCustomName() != null) {
                     String name = entity.getCustomName();
                     if (name.contains("MTVEHICLES_MAIN_")) list.add(name.split("_")[2]);
@@ -767,7 +767,7 @@ public final class VehicleUtils {
     public static List<String> getAllSpawnedVehiclePlates(World world){
         List<String> list = new ArrayList<>();
 
-        for (Entity entity : world.getEntities()) {
+        for (Entity entity : VehicleIndex.every(world)) {
             if (entity.getCustomName() != null) {
                 String name = entity.getCustomName();
                 if (name.contains("MTVEHICLES_MAIN_")) list.add(name.split("_")[2]);
@@ -841,7 +841,7 @@ public final class VehicleUtils {
             return;
         }
 
-        for (Entity entity : p.getWorld().getEntities()) {
+        for (Entity entity : VehicleIndex.near(licensePlate)) {
 
             if (entity.getCustomName() != null && entity.getCustomName().contains(licensePlate)) {
                 ArmorStand vehicleAs = (ArmorStand) entity;

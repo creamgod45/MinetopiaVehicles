@@ -19,9 +19,12 @@ public class LoopModule {
 
     public LoopModule() {
         for (Player p : Bukkit.getServer().getOnlinePlayers()) {
-            if (p.isInsideVehicle()) {
-                p.kickPlayer(TextUtils.colorize(ConfigModule.messagesConfig.getMessage(Message.RELOAD_IN_VEHICLE)));
-            }
+            // Folia：踢人要在玩家自己的區域執行緒上做
+            p.getScheduler().run(nl.mtvehicles.core.Main.instance, t -> {
+                if (p.isInsideVehicle()) {
+                    p.kickPlayer(TextUtils.colorize(ConfigModule.messagesConfig.getMessage(Message.RELOAD_IN_VEHICLE)));
+                }
+            }, null);
             MovementManager.MovementSelector(p);
         }
     }
