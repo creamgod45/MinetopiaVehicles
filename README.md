@@ -1,3 +1,5 @@
+> **Folia 移植版（creamgod45，分支 claude/folia-port）**：只支援 Folia 26.3。移植步驟與改了什麼見 [PORTING.md](PORTING.md)。原作 MIT 授權，Copyright (c) 2020 GamerJoep_。
+
 <h1 align="center">MinetopiaVehicles</h1>
 <p align="center"><em>A realistic vehicles plugin for your Minecraft server!</em></p>
 
