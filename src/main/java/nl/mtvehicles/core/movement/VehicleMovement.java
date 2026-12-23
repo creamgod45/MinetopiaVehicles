@@ -964,8 +964,8 @@ public class VehicleMovement {
     @VersionSpecific
     protected void spawnParticles(ArmorStand stand, Location loc){
         stand.getWorld().spawnParticle(Particle.EXPLOSION, loc, 2);
-        stand.getWorld().spawnParticle(Particle.EXPLOSION_NORMAL, loc, 2);
-        stand.getWorld().spawnParticle(Particle.FIREWORKS_SPARK, loc, 5);
+        stand.getWorld().spawnParticle(Particle.POOF, loc, 2);
+        stand.getWorld().spawnParticle(Particle.FIREWORK, loc, 5);
         if (!getServerVersion().isOlderOrEqualTo(ServerVersion.v1_13_R2))
             stand.getWorld().spawnParticle(Particle.CAMPFIRE_COSY_SMOKE, loc, 5);
     }
