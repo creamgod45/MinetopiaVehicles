@@ -265,7 +265,24 @@ public class InventoryClickListener extends MTVListener {
                 MenuUtils.restoreCMD(player, MenuUtils.restorePage.get(player) - 1, MenuUtils.restoreUUID.get(player));
             return;
         }
-        player.getInventory().addItem(clickedItem);
+        // 伺服器端擋複製：同一個車牌只能有一個在世界上或在自己的背包裡，給一次就關掉介面
+        String plate = VehicleUtils.getLicensePlate(clickedItem);
+        if (plate == null || plate.isEmpty()) return;
+        if (!nl.mtvehicles.core.infrastructure.vehicle.VehicleIndex.all(plate).isEmpty()) {
+            player.sendMessage(TextUtils.colorize("&c載具 " + plate + " 已經放在世界上，先撿起來或用 /vehicle despawn " + plate + "。"));
+            return;
+        }
+        for (ItemStack it : player.getInventory().getContents()) {
+            if (it == null || !it.hasItemMeta()) continue;
+            if (plate.equals(VehicleUtils.getLicensePlate(it))) {
+                player.sendMessage(TextUtils.colorize("&c你的背包裡已經有載具 " + plate + "。"));
+                return;
+            }
+        }
+        player.getInventory().addItem(clickedItem.clone());
+        final Player p = player;
+        // 不在點擊事件裡直接關介面：下一個 tick 在玩家自己的執行緒上關
+        p.getScheduler().run(Main.instance, t -> p.closeInventory(), null);
     }
 
     private void vehicleEditMenu(){

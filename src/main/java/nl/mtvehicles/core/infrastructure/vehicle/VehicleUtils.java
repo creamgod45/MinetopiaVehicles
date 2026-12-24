@@ -699,7 +699,7 @@ public final class VehicleUtils {
         for (String licensePlate : licensePlates) {
             if (!existsByLicensePlate(licensePlate)) throw new IllegalArgumentException("Vehicle " + licensePlate + " does not exist.");
             for (Player trunkViewer : VehicleData.getTrunkViewers(licensePlate)){
-                trunkViewer.closeInventory();
+                Main.schedulerRun(trunkViewer, trunkViewer::closeInventory);
             }
 
             {
@@ -729,7 +729,7 @@ public final class VehicleUtils {
             if (!existsByLicensePlate(licensePlate)) throw new IllegalArgumentException("Vehicle " + licensePlate + " does not exist.");
 
             for (Player trunkViewer : VehicleData.getTrunkViewers(licensePlate)){
-                trunkViewer.closeInventory();
+                Main.schedulerRun(trunkViewer, trunkViewer::closeInventory);
             }
 
             for (Entity entity : VehicleIndex.all(licensePlate)) {
