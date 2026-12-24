@@ -31,10 +31,18 @@ public final class VehicleIndex implements Listener {
         return i < 0 || i == n.length() - 1 ? null : n.substring(i + 1);
     }
 
+    /**
+     * 盔甲架改好名字後呼叫。world.spawn() 會在設名字之前就觸發 EntityAddToWorldEvent，
+     * 那時名字還是空的、索引不到；剛放下的車沒有這一步就找不到實體，不能上車也不能撿車。
+     */
+    public static void track(Entity e) {
+        String plate = plateOf(e);
+        if (plate != null) BY_PLATE.computeIfAbsent(plate, k -> ConcurrentHashMap.newKeySet()).add(e);
+    }
+
     @EventHandler
     public void onAdd(EntityAddToWorldEvent e) {
-        String plate = plateOf(e.getEntity());
-        if (plate != null) BY_PLATE.computeIfAbsent(plate, k -> ConcurrentHashMap.newKeySet()).add(e.getEntity());
+        track(e.getEntity());
     }
 
     @EventHandler

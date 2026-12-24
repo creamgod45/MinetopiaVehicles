@@ -55,6 +55,7 @@ public final class VehicleUtils {
         allowTicking(standSkin);
         standSkin.setVisible(false);
         standSkin.setCustomName("MTVEHICLES_SKIN_" + licensePlate);
+        VehicleIndex.track(standSkin);
         standSkin.getEquipment().setHelmet(
                 ItemUtils.getVehicleItem(
                         ItemUtils.getMaterial(ConfigModule.vehicleDataConfig.get(licensePlate, VehicleDataConfig.Option.SKIN_ITEM).toString()),
@@ -66,6 +67,7 @@ public final class VehicleUtils {
         ArmorStand standMain = location.getWorld().spawn(location, ArmorStand.class);
         standMain.setVisible(false);
         standMain.setCustomName("MTVEHICLES_MAIN_" + licensePlate);
+        VehicleIndex.track(standMain);
 
         Vehicle vehicle = getVehicle(licensePlate);
 
@@ -74,6 +76,7 @@ public final class VehicleUtils {
         Location locationMainSeat = new Location(location.getWorld(), location.getX() + mainSeat.get("x"), location.getY() + mainSeat.get("y"), location.getZ() + mainSeat.get("z"));
         ArmorStand standMainSeat = locationMainSeat.getWorld().spawn(locationMainSeat, ArmorStand.class);
         standMainSeat.setCustomName("MTVEHICLES_MAINSEAT_" + licensePlate);
+        VehicleIndex.track(standMainSeat);
         standMainSeat.setGravity(false);
         standMainSeat.setVisible(false);
 
@@ -88,6 +91,7 @@ public final class VehicleUtils {
             Location locationBlade = new Location(location.getWorld(), location.getX() + (double) blade.get("z"), location.getY() + (double) blade.get("y"), location.getZ() + (double) blade.get("x"));
             ArmorStand standRotors = locationBlade.getWorld().spawn(locationBlade, ArmorStand.class);
             standRotors.setCustomName("MTVEHICLES_WIEKENS_" + licensePlate);
+            VehicleIndex.track(standRotors);
             standRotors.setGravity(false);
             standRotors.setVisible(false);
 
@@ -892,6 +896,7 @@ public final class VehicleUtils {
                             allowTicking(as);
                             as.setVisible(false);
                             as.setCustomName("MTVEHICLES_SEAT" + i + "_" + licensePlate);
+                            VehicleIndex.track(as);
                             as.setGravity(false);
 
                             VehicleData.autostand.put("MTVEHICLES_SEAT" + i + "_" + licensePlate, as);
@@ -912,6 +917,7 @@ public final class VehicleUtils {
                                 allowTicking(as);
                                 as.setVisible(false);
                                 as.setCustomName("MTVEHICLES_WIEKENS_" + licensePlate);
+                                VehicleIndex.track(as);
                                 as.setGravity(false);
                                 as.setHelmet((ItemStack) seat.get("item"));
 
@@ -933,6 +939,7 @@ public final class VehicleUtils {
         allowTicking(as);
         as.setVisible(false);
         as.setCustomName("MTVEHICLES_" + type + "_" + license);
+        VehicleIndex.track(as);
         as.setHelmet(item);
         as.setGravity(gravity);
 
@@ -954,6 +961,7 @@ public final class VehicleUtils {
         allowTicking(as);
         as.setVisible(false);
         as.setCustomName("MTVEHICLES_MAINSEAT_" + license);
+        VehicleIndex.track(as);
         as.setGravity(false);
 
         VehicleData.autostand.put("MTVEHICLES_MAINSEAT_" + license, as);
