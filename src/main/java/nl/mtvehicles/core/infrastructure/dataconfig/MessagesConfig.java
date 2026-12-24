@@ -25,6 +25,7 @@ public class MessagesConfig extends MTVConfig {
      */
     public MessagesConfig() {
         super(ConfigType.MESSAGES);
+        upgradeTraditionalChinese();
         for (String lang : Language.getAllLanguageCodes()) {
             saveLanguageFile(lang);
         }
@@ -32,6 +33,22 @@ public class MessagesConfig extends MTVConfig {
             Main.instance.getLogger().severe("Messages.yml for your desired language could not be found. Disabling the plugin...");
             Main.disablePlugin();
         }
+    }
+
+    /**
+     * Foila 版：messages_cn.yml 換成繁體中文。磁碟上的檔案沒有 foilaTw 標記（或版本較舊）就備份成
+     * messages_cnOld_<時間>.yml，再寫入 jar 裡的新版。
+     */
+    private void upgradeTraditionalChinese() {
+        java.io.File f = new java.io.File(Main.instance.getDataFolder(), "messages/messages_cn.yml");
+        if (!f.exists()) return;
+        int bundled = 1;
+        int onDisk = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(f).getInt("foilaTw", 0);
+        if (onDisk >= bundled) return;
+        String time = new java.text.SimpleDateFormat("dd_MM_yyyy-HH_mm_ss").format(new java.util.Date());
+        f.renameTo(new java.io.File(f.getParentFile(), "messages_cnOld_" + time + ".yml"));
+        Main.instance.saveResource("messages/messages_cn.yml", true);
+        Main.instance.getLogger().info("messages_cn.yml 已換成繁體中文版（舊檔備份為 messages_cnOld_" + time + ".yml）");
     }
 
     /**

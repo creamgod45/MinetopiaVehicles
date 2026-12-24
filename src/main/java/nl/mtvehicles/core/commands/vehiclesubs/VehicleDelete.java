@@ -58,9 +58,9 @@ public class VehicleDelete extends MTVSubCommand {
         }
 
         if (arguments.length >= 2) {
-            String plate = arguments[1];
-            if (!VehicleUtils.existsByLicensePlate(plate)) {
-                sendMessage(Message.VEHICLE_NOT_FOUND);
+            String plate = VehicleUtils.resolvePlate(arguments[1]);
+            if (plate == null) {
+                sendMessage("&c找不到車牌 " + arguments[1] + "。車牌就是載具物品說明裡的綠字，可以按 Tab 選。");
                 return true;
             }
             int removed = deletePlate(plate);

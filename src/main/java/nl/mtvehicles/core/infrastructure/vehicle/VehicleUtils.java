@@ -471,6 +471,39 @@ public final class VehicleUtils {
 
 
     /**
+     * 把玩家輸入的車牌對到資料裡的車牌：先找完全相同的，再不分大小寫、忽略色碼與前後空白。找不到回傳 null。
+     */
+    @Nullable
+    public static String resolvePlate(@Nullable String input) {
+        if (input == null) return null;
+        String in = org.bukkit.ChatColor.stripColor(TextUtils.colorize(input)).trim();
+        if (in.isEmpty()) return null;
+        if (existsByLicensePlate(in)) return in;
+        for (String plate : ConfigModule.vehicleDataConfig.getVehicles().keySet()) {
+            if (plate.equalsIgnoreCase(in)) return plate;
+        }
+        return null;
+    }
+
+    /** 某位玩家擁有的車牌（owner 為 null 時回傳全部），依車牌排序。 */
+    public static List<String> platesOwnedBy(@Nullable java.util.UUID owner) {
+        List<String> out = new ArrayList<>();
+        for (Map.Entry<String, org.bukkit.configuration.ConfigurationSection> e : ConfigModule.vehicleDataConfig.getVehicles().entrySet()) {
+            if (owner == null) { out.add(e.getKey()); continue; }
+            Object o = e.getValue().get(VehicleDataConfig.Option.OWNER.getPath());
+            if (o != null && o.toString().equals(owner.toString())) out.add(e.getKey());
+        }
+        java.util.Collections.sort(out);
+        return out;
+    }
+
+    /** 車牌對應的載具物品（和復原選單相同）。 */
+    public static ItemStack plateItem(String plate) {
+        if (ConfigModule.vehicleDataConfig.get(plate, VehicleDataConfig.Option.NBT_VALUE) == null) return ItemUtils.getVehicleItem(plate);
+        return ItemUtils.getVehicleItem(plate, true);
+    }
+
+    /**
      * Check whether this vehicle exists in the database (vehicleData.yml)
      * @param licensePlate Vehicle's license plate
      * @return True if vehicle is in the database (vehicleData.yml)
