@@ -15,28 +15,31 @@ import org.bukkit.plugin.RegisteredServiceProvider;
 public class VaultUtils {
     //This must only be called if DependencyModule made sure that Vault is installed.
 
-    private static Economy economy = null;
+    /**
+     * 每次都向 Vault 取目前優先級最高的經濟提供者，不在 onLoad 時快取。
+     * <p>DependencyModule 在 onLoad 建立本類別，那時其他插件都還沒 onEnable，
+     * 在 onEnable 才註冊的經濟插件（例如 FoilaRPG、CMI）一定查不到；舊做法把 null 快取起來，
+     * 之後永遠顯示「未找到经济插件」。改成用到時才查，也能跟著提供者的優先級與重新註冊變動。</p>
+     */
+    private static Economy economy() {
+        RegisteredServiceProvider<Economy> rsp = Bukkit.getServer().getServicesManager().getRegistration(Economy.class);
+        return rsp == null ? null : rsp.getProvider();
+    }
 
     /**
-     * Default constructor which sets up Vault-linked economy plugin - <b>do not use this.</b><br>
+     * Default constructor - <b>do not use this.</b><br>
      * Use {@link DependencyModule#vault} instead.
      */
     public VaultUtils(){
-        if (!setupEconomy()) {
-            Bukkit.getLogger().warning("MTVehicles connected to Vault successfully, but found no linked economy plugin.");
-        }
+        // 在 onLoad 呼叫：這時經濟插件還沒註冊，不在這裡查。伺服器啟動完成後由 Main 記錄連線結果。
     }
 
-    private boolean setupEconomy(){
-        RegisteredServiceProvider<Economy> rsp = Bukkit.getServer().getServicesManager().getRegistration(Economy.class);
-        if (rsp == null) return false;
-        economy = rsp.getProvider();
-        return economy != null;
-    }
-
+    /**
+     * 再查一次經濟提供者（/vehicle vault setup 用）。
+     * @return True if an economy plugin is linked.
+     */
     public boolean retryEconomySetup(){
-        economy = null;
-        return setupEconomy();
+        return isEconomySetUp();
     }
 
     /**
@@ -44,14 +47,15 @@ public class VaultUtils {
      * @return True if an economy plugin is set up and linked.
      */
     public boolean isEconomySetUp(){
-        return !(economy == null);
+        return economy() != null;
     }
 
     /**
      * Get name of the economy plugin.
      */
     public String getEconomyName(){
-        return economy.getName();
+        Economy economy = economy();
+        return economy == null ? "?" : economy.getName();
     }
 
     /**
@@ -62,7 +66,8 @@ public class VaultUtils {
      * @return True if the withdrawal was successful, otherwise false (usually due to an unexpected error).
      */
     public boolean depositMoneyPlayer(OfflinePlayer p, double amount){ //true - successful, false - error
-        if (!isPriceOk(amount) || !isEconomySetUp()) return false;
+        Economy economy = economy();
+        if (!isPriceOk(amount) || economy == null) return false;
         if (!economy.hasAccount(p)) return false;
 
         return economy.depositPlayer(p, amount).transactionSuccess();
@@ -76,7 +81,8 @@ public class VaultUtils {
      * @return True if the withdrawal was successful, otherwise false (usually due to insufficient funds).
      */
     public boolean withdrawMoneyPlayer(OfflinePlayer p, double amount){ //true - payed, false - didn't
-        if (!isPriceOk(amount) || !isEconomySetUp()) return false;
+        Economy economy = economy();
+        if (!isPriceOk(amount) || economy == null) return false;
         if (!economy.hasAccount(p)) return false;
         if (!economy.has(p, amount)){
             if (p.isOnline()) ConfigModule.messagesConfig.sendMessage(p.getPlayer(), Message.INSUFFICIENT_FUNDS);
@@ -84,7 +90,7 @@ public class VaultUtils {
         }
 
         if (economy.withdrawPlayer(p, amount).transactionSuccess()){
-            if (p.isOnline()) p.getPlayer().sendMessage(String.format(ConfigModule.messagesConfig.getMessage(Message.TRANSACTION_SUCCESSFUL), DependencyModule.vault.getMoneyFormat(amount)));
+            if (p.isOnline()) p.getPlayer().sendMessage(String.format(ConfigModule.messagesConfig.getMessage(Message.TRANSACTION_SUCCESSFUL), getMoneyFormat(amount)));
             return true;
         }
         return false;
@@ -96,7 +102,8 @@ public class VaultUtils {
      * @param amount Amount of money
      */
     public String getMoneyFormat(double amount){
-        return economy.format(amount);
+        Economy economy = economy();
+        return economy == null ? String.valueOf(amount) : economy.format(amount);
     }
 
     /**

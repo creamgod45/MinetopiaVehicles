@@ -58,6 +58,23 @@ public class Main extends JavaPlugin {
         new ConfigModule();
 
         if ((boolean) ConfigModule.defaultConfig.get(DefaultConfig.Option.AUTO_UPDATE)) PluginUpdater.checkNewVersion(getServer().getConsoleSender());
+
+        // 經濟插件在各自的 onEnable 才向 Vault 註冊；等伺服器啟動完成（第一個全域 tick）再記錄有沒有連上。
+        Bukkit.getGlobalRegionScheduler().runDelayed(this, t -> logEconomyHook(), 1L);
+    }
+
+    private void logEconomyHook(){
+        if (!DependencyModule.isDependencyEnabled(SoftDependency.VAULT)) {
+            if (getServer().getPluginManager().getPlugin("Vault") == null) return;
+            // onLoad 時 Vault 還沒載入（載入順序不同）：現在補上
+            DependencyModule.vault = new nl.mtvehicles.core.infrastructure.dependencies.VaultUtils();
+            DependencyModule.loadedDependencies.add(SoftDependency.VAULT);
+        }
+        if (DependencyModule.vault.isEconomySetUp()) {
+            logInfo("Vault economy hooked: " + DependencyModule.vault.getEconomyName());
+        } else {
+            logWarning("MTVehicles connected to Vault, but found no linked economy plugin (checked again on every purchase).");
+        }
     }
 
     @Override

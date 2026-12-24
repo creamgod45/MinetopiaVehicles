@@ -3,6 +3,13 @@ on:
   push:
     branches: [ 'claude/**' ]
   workflow_dispatch:
+    inputs:
+      publish:
+        description: '直接公開這個預先發行版（不勾選＝草稿，只有你看得到）'
+        type: boolean
+        default: false
+permissions:
+  contents: read
 env:
   FOLIA_VERSION: '26.3'
 jobs:
@@ -69,3 +76,39 @@ jobs:
             echo '::error::MTVehicles 開服時有錯誤'; fail=1
           fi
           exit $fail
+
+  # 每次推送 claude/** 都建立一個預先發行版並附上 jar。
+  # 名稱：遞增的 build 編號（本工作流程的執行次數）＋台北時間，不用 commit 雜湊。預設是草稿。
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: MTVehicles-jar
+          path: dist
+      - name: 建立預先發行版
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PUBLISH: ${{ github.event.inputs.publish == 'true' }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          short="${GITHUB_SHA::7}"
+          build="${{ github.run_number }}"
+          stamp="$(TZ=Asia/Taipei date +%Y%m%d-%H%M)"
+          tag="build-${build}-${stamp}"
+          jar="dist/MTVehicles-folia-build-${build}-${stamp}.jar"
+          mv dist/MTVehicles.jar "$jar"
+          notes="MTVehicles Folia 26.3 移植版 build ${build}（${stamp} 台北時間）：${BRANCH} 分支的 ${short}。"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" "$jar" --clobber
+          else
+            flags=(--prerelease --target "$GITHUB_SHA" --title "MTVehicles-folia build ${build} (${stamp})" --notes "$notes")
+            if [ "$PUBLISH" != "true" ]; then flags+=(--draft); fi
+            gh release create "$tag" "$jar" "${flags[@]}"
+          fi
+          echo "### 預先發行版 ${tag}" >> "$GITHUB_STEP_SUMMARY"
