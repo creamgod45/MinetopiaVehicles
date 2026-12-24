@@ -1,7 +1,7 @@
 name: build
 on:
   push:
-    branches: [ 'claude/**' ]
+    branches: [ 'main', 'claude/**' ]
   workflow_dispatch:
     inputs:
       publish:
@@ -77,7 +77,7 @@ jobs:
           fi
           exit $fail
 
-  # 每次推送 claude/** 都建立一個預先發行版並附上 jar。
+  # 每次推送 main 或 claude/** 都建立一個預先發行版並附上 jar（main 直接公開，其他分支是草稿）。
   # 名稱：遞增的 build 編號（本工作流程的執行次數）＋台北時間，不用 commit 雜湊。預設是草稿。
   release:
     needs: build
@@ -93,7 +93,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          PUBLISH: ${{ github.event.inputs.publish == 'true' }}
+          PUBLISH: ${{ github.event.inputs.publish == 'true' || github.ref == 'refs/heads/main' }}
           BRANCH: ${{ github.ref_name }}
         run: |
           set -euo pipefail
