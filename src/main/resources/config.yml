@@ -293,8 +293,9 @@ vehicleRam:
   # 每撞一隻，車子扣多少血（上面的 damageEnabled 是 true 才會扣）
   vehicleDamageKnock: 2
   vehicleDamageKill: 4
-  # 撞不撞得到玩家。打開後只在本來就能互打的地方有傷害，不會撞死也不會撞倒
-  hitPlayers: false
+  # 撞不撞得到玩家。只在本來就能互打（PvP）的地方有傷害，不會撞死也不會撞倒；不要就改成 false
+  hitPlayers: true
+  # 每撞一次扣玩家最大血量的幾 %
   playerDamagePercent: 15
   # 車子的長、寬（格），用來判斷有沒有撞到。沒寫到的車用 default
   size:

@@ -110,7 +110,7 @@ public final class Ramming implements Listener {
         }
     }
 
-    /** 會被撞的：敵對怪物；打開 hitPlayers 才有玩家。坐在別台車上的、CityGen 的友軍和 NPC、無敵的都不算。 */
+    /** 會被撞的：敵對怪物；hitPlayers 開著時也有玩家（決定見 {@link RideRules#playerDamage}）。坐在車上的、CityGen 的友軍和 NPC、無敵的都不算。 */
     private static boolean target(LivingEntity v, Player driver, RideSettings s) {
         if (!v.isValid() || v.isDead() || v.isInvulnerable() || v.isInsideVehicle()) return false;
         if (v instanceof Player p) {
@@ -147,7 +147,7 @@ public final class Ramming implements Listener {
         double max = attr == null ? v.getHealth() : attr.getValue();
         double amount;
         if (player) {
-            amount = Math.min(max * s.playerDamage, v.getHealth() - 1);
+            amount = RideRules.playerDamage(max, v.getHealth(), s.playerDamage);
         } else if (!tough && ram == Ram.KILL) {
             amount = v.getHealth() * 10 + 20; // 穿著盔甲也撐不過
         } else {

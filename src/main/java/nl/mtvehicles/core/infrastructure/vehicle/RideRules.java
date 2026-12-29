@@ -30,8 +30,8 @@ public final class RideRules {
      *
      * <p><b>專案擁有者 2026-12-29 的決定，要改先問他們：</b>載具要撞得到殭屍；撞到不是百分之百死，先擊倒，
      * 時速非常快才會直接撞死。原因：不要讓開車變成碰到就清光殭屍。</p>
-     * <p>不是擁有者說的，是做的時候選的（可以調）：時速 15 擊倒、47 撞死、倒地 4 秒、傷害百分比、王和大型怪撞不倒、
-     * 撞玩家預設關著。數值都在 config.yml 的 vehicleRam。</p>
+     * <p>不是擁有者說的，是做的時候選的（可以調）：時速 15 擊倒、47 撞死、倒地 4 秒、傷害百分比、王和大型怪撞不倒。
+     * 數值都在 config.yml 的 vehicleRam。</p>
      * <p>守住這幾條的測試：RideRulesTest。</p>
      */
     public static Ram ram(double kmh, double knockSpeed, double killSpeed) {
@@ -45,6 +45,18 @@ public final class RideRules {
     public static double percent(double kmh, double knockSpeed, double killSpeed, double slow, double fast) {
         double t = killSpeed <= knockSpeed ? 1 : (kmh - knockSpeed) / (killSpeed - knockSpeed);
         return slow + (fast - slow) * Math.max(0, Math.min(1, t));
+    }
+
+    /**
+     * 撞到玩家扣多少血；0 以下就是不扣。
+     *
+     * <p><b>專案擁有者 2026-12-29 的決定，要改先問他們：</b>車子撞得到玩家（config.yml 的 hitPlayers 預設打開）。
+     * 只在本來就能 PvP 的地方，每撞一次扣最大血量的 15%，不會撞死，也不會撞倒。
+     * 傷害算駕駛打的，所以不能 PvP 的地方由原本的規則擋下。</p>
+     * <p>守住這條的測試：RideRulesTest。</p>
+     */
+    public static double playerDamage(double maxHealth, double health, double share) {
+        return Math.min(maxHealth * share, health - 1);
     }
 
     /**

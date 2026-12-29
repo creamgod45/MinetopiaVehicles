@@ -66,6 +66,16 @@ class RideRulesTest {
     }
 
     @Test
+    void ownerRammingHurtsPlayersButNeverKills() {
+        assertTrue(S.hitPlayers);
+        assertEquals(0.15, S.playerDamage);
+        assertEquals(3, RideRules.playerDamage(20, 20, S.playerDamage), 1e-9);
+        for (double hp = 20; hp > 0; hp -= 0.5) {
+            assertTrue(hp - Math.max(0, RideRules.playerDamage(20, hp, S.playerDamage)) >= Math.min(hp, 1), "剩 " + hp + " 滴血也撞不死");
+        }
+    }
+
+    @Test
     void ownerSeatsStayAsTheyWere() {
         Map<String, Integer> seats = new LinkedHashMap<>();
         // 用一般的 YAML 讀：vehicles.yml 裡有物品，Bukkit 的讀法要有伺服器才認得
@@ -88,7 +98,6 @@ class RideRulesTest {
         assertEquals(15, S.knockSpeed);
         assertEquals(47, S.killSpeed);
         assertEquals(4000, S.knockMillis);
-        assertEquals(false, S.hitPlayers);
         // 頂著牆踩油門，車沒有動就不算有速度
         assertEquals(Ram.NONE, ram(RideRules.kmh(0.9, 0)));
         // 車窗：連續打 30 秒（60 下）內都擋得住，再一下就破，60 秒沒被打才恢復
