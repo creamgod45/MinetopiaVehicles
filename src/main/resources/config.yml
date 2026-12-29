@@ -208,3 +208,111 @@ usePlayerFacing: false
 # Makes vehicles significantly harder to control on ice.
 # Increases speed and rotation speed, as well as reduces friction on ice.
 slipperyIce: false
+
+
+# ----- 車內保護和撞殭屍 -----
+# 改完存檔後輸入 /vehicle reload 就生效，不用重開伺服器。
+
+
+# -- 車內保護 --
+# 有車頂的車才擋；敞篷的（含機車、腳踏車、船）照樣被咬、照樣流血和感染。駕駛和乘客都一樣。
+# 玩家造成的傷害（近戰、子彈、爆炸）一律不擋，在 PvP 場地躲進車裡沒有用。
+occupantProtection:
+  enabled: true
+  # 有車頂時，各種傷害擋掉幾 %（0＝不擋，100＝完全擋掉；完全擋掉就不會流血、感染、骨折）
+  block:
+    # 殭屍、蜘蛛這類怪物近身咬、抓
+    bites: 100
+    # 怪物從遠處打的：箭、敵方 NPC 的槍
+    ranged: 50
+    # 怪物造成的爆炸，例如苦力怕
+    mobExplosions: 50
+    # 車外的火、仙人掌、卡在牆裡、落下的方塊
+    environment: 100
+  # 車窗會被打破，停在屍群裡掛機不會一直安全
+  windows:
+    breakable: true
+    # 車窗撐得住幾下（全部怪物加起來每半秒最多算一下，60 下＝被圍住連續打至少 30 秒）
+    hits: 60
+    # 這麼多秒沒被打，車窗就恢復
+    recoverSeconds: 60
+  # 有沒有車頂：true＝有車頂，false＝敞篷。名稱是 vehicles.yml 每一種車的 name
+  roof:
+    Oxboard: false
+    Fiets: false
+    # 機車算敞篷是預設的選擇，想讓機車也有保護就改成 true
+    Motor: false
+    Sportief: false
+    Sedan: false
+    Racecar: true
+    Jeep: false
+    Hotrod: false
+    Hovercraft: false
+    SUV: true
+    UFO: true
+    Tank: true
+    Raket: true
+    Apache: true
+    Plane: false
+    Boat: false
+    Raft: false
+  # 同一種車裡外型不同的，用那一款自己的 name 另外寫，比上面優先
+  roofBySkin:
+    SUV Cabrio Orangeblack: false
+    SUV Redblack: false
+    SUV Greenwhite: false
+    SUV Lightbluewhite: false
+    SUV Purplewhite: false
+    SUV Pinkwhite: false
+  # 上面都沒寫到的車（自己加的）
+  roofDefault: false
+
+
+# -- 撞殭屍 --
+# 撞到先擊倒：躺在地上不能動、不能咬人，時間到自己站起來；車速非常快才會直接撞死。
+# 時速換算：vehicles.yml 的 maxSpeed × 72，例如 0.65 是時速 46.8。
+vehicleRam:
+  enabled: true
+  # 哪些種類的載具會撞（直升機在空中飛，不撞）
+  types: [CAR, TANK, HOVER, BOAT, AIRPLANE]
+  # 時速多少以上才撞得倒
+  knockSpeed: 15
+  # 時速多少以上直接撞死
+  killSpeed: 47
+  # 倒地幾秒
+  knockSeconds: 4
+  # 沒撞死的傷害，是殭屍最大血量的幾 %：剛好撞得倒的時速～快要撞死的時速，中間照車速增加
+  damagePercentSlow: 15
+  damagePercentFast: 60
+  # 王、大型怪物、MythicMobs、EliteMobs 的怪撞不倒也撞不死，最多扣這麼多血
+  toughMaxDamage: 20
+  # 每撞一隻，車速掉幾 %
+  slowdownKnock: 10
+  slowdownKill: 5
+  slowdownTough: 60
+  # 每撞一隻，車子扣多少血（上面的 damageEnabled 是 true 才會扣）
+  vehicleDamageKnock: 2
+  vehicleDamageKill: 4
+  # 撞不撞得到玩家。打開後只在本來就能互打的地方有傷害，不會撞死也不會撞倒
+  hitPlayers: false
+  playerDamagePercent: 15
+  # 車子的長、寬（格），用來判斷有沒有撞到。沒寫到的車用 default
+  size:
+    default: [3.5, 2.0]
+    Oxboard: [0.8, 1.1]
+    Fiets: [2.1, 0.7]
+    Motor: [3.5, 1.0]
+    Sportief: [3.3, 1.7]
+    Sedan: [3.7, 2.0]
+    Racecar: [4.0, 2.2]
+    Jeep: [4.5, 2.0]
+    Hotrod: [3.1, 1.6]
+    Hovercraft: [3.3, 2.3]
+    SUV: [5.0, 2.2]
+    UFO: [3.8, 3.8]
+    Tank: [5.7, 2.4]
+    Raket: [5.2, 2.7]
+    Apache: [5.6, 2.0]
+    Plane: [5.8, 4.0]
+    Boat: [7.5, 2.8]
+    Raft: [5.4, 3.3]
