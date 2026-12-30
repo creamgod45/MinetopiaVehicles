@@ -1,5 +1,6 @@
 package nl.mtvehicles.core.infrastructure.dataconfig;
 
+import nl.mtvehicles.core.Main;
 import nl.mtvehicles.core.infrastructure.enums.*;
 import nl.mtvehicles.core.infrastructure.utils.TextUtils;
 import nl.mtvehicles.core.infrastructure.models.MTVConfig;
@@ -10,6 +11,11 @@ import org.bukkit.Material;
 import org.bukkit.entity.Player;
 
 import java.lang.reflect.Type;
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -24,6 +30,55 @@ public class DefaultConfig extends MTVConfig {
      */
     public DefaultConfig() {
         super(ConfigType.DEFAULT);
+    }
+
+    /** config.yml 裡車內保護和撞殭屍那一段的標題；從這一行到檔案結尾都是。 */
+    private static final String RIDE_TITLE = "# ----- 車內保護和撞殭屍 -----";
+    private volatile RideSettings ride;
+
+    /**
+     * 車內保護和撞殭屍的設定。
+     */
+    public RideSettings ride() {
+        RideSettings r = ride;
+        if (r == null) {
+            r = new RideSettings(getConfiguration());
+            ride = r;
+        }
+        return r;
+    }
+
+    /**
+     * 重讀 config.yml。舊的檔案沒有車內保護和撞殭屍這兩段時補在最後面，原本的內容一個字都不改。
+     */
+    @Override
+    public void reload() {
+        File file = new File(Main.instance.getDataFolder(), "config.yml");
+        if (file.exists()) {
+            try (InputStream in = Main.instance.getResource("config.yml")) {
+                String old = Files.readString(file.toPath(), StandardCharsets.UTF_8);
+                String added = withRideSection(old, new String(in.readAllBytes(), StandardCharsets.UTF_8));
+                if (added != null) {
+                    Files.writeString(file.toPath(), added, StandardCharsets.UTF_8);
+                    Main.logInfo("config.yml 已補上車內保護（occupantProtection）和撞殭屍（vehicleRam）的設定。");
+                }
+            } catch (IOException e) {
+                Main.logWarning("config.yml 補不上車內保護和撞殭屍的設定，先用預設值：" + e.getMessage());
+            }
+        }
+        super.reload();
+        ride = null;
+        nl.mtvehicles.core.infrastructure.vehicle.VehicleModel.clear();
+    }
+
+    /** 補上那一段之後的內容；已經有其中一段就回傳 null（不動）。 */
+    static String withRideSection(String current, String bundled) {
+        if (java.util.regex.Pattern.compile("(?m)^(occupantProtection|vehicleRam)\\s*:").matcher(current).find()) return null;
+        int at = bundled.indexOf(RIDE_TITLE);
+        if (at < 0) return null;
+        String nl = current.contains("\r\n") ? "\r\n" : "\n";
+        String section = bundled.substring(at).replace("\r\n", "\n").replace("\n", nl);
+        return current + (current.isEmpty() || current.endsWith("\n") ? "" : nl) + nl + nl + section;
     }
 
     /**

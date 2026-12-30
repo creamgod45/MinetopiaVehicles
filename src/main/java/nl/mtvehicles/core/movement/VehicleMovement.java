@@ -220,6 +220,10 @@ public class VehicleMovement {
             updateStand();
             if (!vehicleType.isHelicopter()) blockCheck();
             mainSeat();
+            Ramming.tick(player, license, vehicleType, standMain);
+
+            // 專案擁有者 2026-12-29 的決定，要改先問他們：載人本來就正常，做車內保護和撞殭屍時座位和上下車的行為都不動。
+            // 守住每款車座位數的測試：RideRulesTest。
 
             if (VehicleData.seatsize.get(license + "addon") != null) {
                 for (int i = 1; i <= VehicleData.seatsize.get(license + "addon"); i++) {

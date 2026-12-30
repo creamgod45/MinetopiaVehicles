@@ -25,7 +25,7 @@ jobs:
       - name: 編譯
         run: |
           set -o pipefail
-          mvn -B -q -DskipTests package 2>&1 | tee "$RUNNER_TEMP/compile.log" || {
+          mvn -B -q package 2>&1 | tee "$RUNNER_TEMP/compile.log" || {
             grep -hE '^\[ERROR\]' "$RUNNER_TEMP/compile.log" | head -80; exit 1; }
       - uses: actions/upload-artifact@v4
         with:

@@ -31,5 +31,9 @@ public class ListenersModule {
         Main.instance.registerListener(new JerryCanClickListener());
         Main.instance.registerListener(new TNTSpawnListener());
         Main.instance.registerListener(new LeaveListener());
+        // 先註冊 Knockdown：躺在地上的殭屍打不到人，也不會打到車窗
+        Main.instance.registerListener(new nl.mtvehicles.core.movement.Knockdown());
+        Main.instance.registerListener(new OccupantProtectionListener());
+        Main.instance.registerListener(new nl.mtvehicles.core.movement.Ramming());
     }
 }
