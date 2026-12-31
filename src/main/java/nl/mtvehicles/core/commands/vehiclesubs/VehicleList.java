@@ -4,6 +4,7 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.event.HoverEvent;
 import nl.mtvehicles.core.infrastructure.dataconfig.VehicleDataConfig;
+import nl.mtvehicles.core.infrastructure.enums.Message;
 import nl.mtvehicles.core.infrastructure.models.MTVSubCommand;
 import nl.mtvehicles.core.infrastructure.modules.ConfigModule;
 import nl.mtvehicles.core.infrastructure.utils.Paged;
@@ -25,19 +26,20 @@ public class VehicleList extends MTVSubCommand {
     public boolean execute() {
         List<String> plates = VehicleUtils.platesOwnedBy(player.getUniqueId());
         if (plates.isEmpty()) {
-            sendMessage("&e你目前沒有載具。可以用 /vehicle buy <載具名稱> 買一台。");
+            sendMessage(Message.LIST_EMPTY);
             return true;
         }
         List<Component> lines = new ArrayList<>();
         for (String plate : plates) {
             Object name = ConfigModule.vehicleDataConfig.get(plate, VehicleDataConfig.Option.NAME);
             boolean placed = !VehicleIndex.all(plate).isEmpty();
-            lines.add(Paged.legacy("&a" + plate + " &7" + (name == null ? "" : name) + (placed ? " &2（放在世界上）" : " &8（收起來）") + " ")
-                    .append(Paged.legacy("&b［收回］")
+            String where = ConfigModule.messagesConfig.getMessage(placed ? Message.LIST_PLACED : Message.LIST_STORED);
+            lines.add(Paged.legacy("&a" + plate + " &7" + (name == null ? "" : name) + " " + where + " ")
+                    .append(Paged.legacy(ConfigModule.messagesConfig.getMessage(Message.LIST_RECALL_BUTTON))
                             .clickEvent(ClickEvent.runCommand("/vehicle recall " + plate))
-                            .hoverEvent(HoverEvent.showText(Paged.legacy("&e把 " + plate + " 收回成物品放進背包")))));
+                            .hoverEvent(HoverEvent.showText(Paged.legacy(ConfigModule.messagesConfig.format(Message.LIST_RECALL_HOVER, "plate", plate))))));
         }
-        Paged.send(sender, "&2&l你的載具（" + plates.size() + " 台）", lines, Paged.page(arguments, 1), "/vehicle list");
+        Paged.send(sender, ConfigModule.messagesConfig.format(Message.LIST_TITLE, "count", plates.size()), lines, Paged.page(arguments, 1), "/vehicle list");
         return true;
     }
 }

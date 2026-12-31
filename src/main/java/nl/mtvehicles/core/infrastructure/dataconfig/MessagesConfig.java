@@ -25,7 +25,7 @@ public class MessagesConfig extends MTVConfig {
      */
     public MessagesConfig() {
         super(ConfigType.MESSAGES);
-        upgradeTraditionalChinese();
+        migrateFoilaTraditionalChinese();
         for (String lang : Language.getAllLanguageCodes()) {
             saveLanguageFile(lang);
         }
@@ -36,19 +36,42 @@ public class MessagesConfig extends MTVConfig {
     }
 
     /**
-     * Foila 版：messages_cn.yml 換成繁體中文。磁碟上的檔案沒有 foilaTw 標記（或版本較舊）就備份成
-     * messages_cnOld_<時間>.yml，再寫入 jar 裡的新版。
+     * Foila 版：先前的版本把 messages_cn.yml 改成了繁體中文（檔案裡有 foilaTw 標記）。現在簡體中文回到 cn、
+     * 繁體中文改用 messages_tw.yml。磁碟上的 cn 檔若帶 foilaTw 標記，就備份成 messages_cnOld_&lt;時間&gt;.yml
+     * 再換回 jar 裡的簡體版；伺服器原本選的是 cn 的話改成 tw，讓看到的文字維持繁體中文。
+     * 另外還沒選過語言（ns）的伺服器改用出廠預設 tw。
      */
-    private void upgradeTraditionalChinese() {
-        java.io.File f = new java.io.File(Main.instance.getDataFolder(), "messages/messages_cn.yml");
+    private void migrateFoilaTraditionalChinese() {
+        // 出廠預設是繁體中文：還沒選過語言（ns）的伺服器直接用 tw；已經選過的不動。
+        if ("ns".equalsIgnoreCase(ConfigModule.secretSettings.getMessagesLanguage())) {
+            ConfigModule.secretSettings.setMessagesLanguage(Language.TW);
+            Main.instance.getLogger().info("No plugin language chosen yet, using Traditional Chinese (tw). Change it with /vehicle language.");
+        }
+        File f = new File(Main.instance.getDataFolder(), "messages/messages_cn.yml");
         if (!f.exists()) return;
-        int bundled = 1;
-        int onDisk = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(f).getInt("foilaTw", 0);
-        if (onDisk >= bundled) return;
+        if (!org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(f).contains("foilaTw")) return;
         String time = new java.text.SimpleDateFormat("dd_MM_yyyy-HH_mm_ss").format(new java.util.Date());
-        f.renameTo(new java.io.File(f.getParentFile(), "messages_cnOld_" + time + ".yml"));
+        f.renameTo(new File(f.getParentFile(), "messages_cnOld_" + time + ".yml"));
         Main.instance.saveResource("messages/messages_cn.yml", true);
-        Main.instance.getLogger().info("messages_cn.yml 已換成繁體中文版（舊檔備份為 messages_cnOld_" + time + ".yml）");
+        Main.instance.getLogger().info("messages_cn.yml is Simplified Chinese again (old Traditional file backed up as messages_cnOld_" + time + ".yml). Traditional Chinese is now messages_tw.yml.");
+        if ("cn".equalsIgnoreCase(ConfigModule.secretSettings.getMessagesLanguage())) {
+            ConfigModule.secretSettings.setMessagesLanguage(Language.TW);
+            Main.instance.getLogger().info("Plugin language changed from cn to tw to keep Traditional Chinese messages.");
+        }
+    }
+
+    /**
+     * Get a message and fill in its placeholders, e.g. {@code format(Message.RECALL_SUCCESS, "plate", plate)}
+     * replaces {@code %plate%}.
+     * @param message Message (enum)
+     * @param placeholders Pairs of placeholder name (without %) and value
+     */
+    public String format(Message message, Object... placeholders) {
+        String msg = getMessage(message);
+        for (int i = 0; i + 1 < placeholders.length; i += 2) {
+            msg = msg.replace("%" + placeholders[i] + "%", String.valueOf(placeholders[i + 1]));
+        }
+        return msg;
     }
 
     /**

@@ -1,5 +1,7 @@
 package nl.mtvehicles.core.commands;
 
+import nl.mtvehicles.core.infrastructure.enums.Message;
+import nl.mtvehicles.core.infrastructure.modules.ConfigModule;
 import org.bukkit.command.CommandSender;
 
 import java.util.ArrayList;
@@ -7,6 +9,8 @@ import java.util.List;
 
 /**
  * /vehicle 子指令的說明與權限（說明、Tab 補全共用）。permissions 為空＝所有人可用；有多個時有其中一個就算。
+ * 說明文字和參數名稱都從語言檔讀（{@link Message}），參數樣板裡的 {page}、{plate}、{vehicle}、{player}、
+ * {fuel}、{radius} 會換成語言檔的 argXxx。
  * 舊指令 givecar、givevoucher、buycar、buyvoucher、benzine、refuel、baggage、about、admin 仍可用，但不列出。
  */
 public final class CommandCatalog {
@@ -15,16 +19,33 @@ public final class CommandCatalog {
     public static final class Entry {
         public final Section section;
         public final String name;
-        public final String args;
-        public final String description;
+        private final String argsTemplate;
+        private final Message description;
         public final String[] permissions;
 
-        Entry(Section section, String name, String args, String description, String... permissions) {
+        Entry(Section section, String name, String argsTemplate, Message description, String... permissions) {
             this.section = section;
             this.name = name;
-            this.args = args;
+            this.argsTemplate = argsTemplate;
             this.description = description;
             this.permissions = permissions;
+        }
+
+        /** 參數說明（目前語言），沒有參數時是空字串。 */
+        public String args() {
+            if (argsTemplate.isEmpty()) return "";
+            return argsTemplate
+                    .replace("{page}", msg(Message.ARG_PAGE))
+                    .replace("{plate}", msg(Message.ARG_PLATE))
+                    .replace("{vehicle}", msg(Message.ARG_VEHICLE_NAME))
+                    .replace("{player}", msg(Message.ARG_PLAYER))
+                    .replace("{fuel}", msg(Message.ARG_FUEL))
+                    .replace("{radius}", msg(Message.ARG_RADIUS));
+        }
+
+        /** 指令說明（目前語言）。 */
+        public String description() {
+            return msg(description);
         }
 
         public boolean allowed(CommandSender s) {
@@ -36,43 +57,47 @@ public final class CommandCatalog {
 
     public static final List<Entry> ENTRIES = new ArrayList<>();
 
-    private static void p(String name, String args, String desc, String... perms) {
+    private static String msg(Message m) {
+        return ConfigModule.messagesConfig.getMessage(m);
+    }
+
+    private static void p(String name, String args, Message desc, String... perms) {
         ENTRIES.add(new Entry(Section.PLAYER, name, args, desc, perms));
     }
 
-    private static void a(String name, String args, String desc, String... perms) {
+    private static void a(String name, String args, Message desc, String... perms) {
         ENTRIES.add(new Entry(Section.ADMIN, name, args, desc, perms));
     }
 
     static {
-        p("help", "[頁]", "顯示指令說明");
-        p("list", "[頁]", "列出你的載具（可點［收回］）");
-        p("recall", "<車牌>", "把你的載具收回成物品，不管它停在哪裡");
-        p("buy", "<載具名稱> [--voucher:true]", "買載具（加 --voucher:true 是買兌換券）", "mtvehicles.buycar", "mtvehicles.buyvoucher");
-        p("info", "", "查看載具資訊（坐在車上或手拿載具）");
-        p("trunk", "", "打開後車廂（坐在車上或手拿載具）");
-        p("public", "", "讓所有人都能乘坐你的載具");
-        p("private", "", "只讓有權限的人乘坐");
-        p("addrider", "<玩家>", "允許玩家駕駛你的載具");
-        p("removerider", "<玩家>", "取消玩家的駕駛權限");
-        p("addmember", "<玩家>", "允許玩家乘坐你的載具");
-        p("removemember", "<玩家>", "取消玩家的乘坐權限");
-        a("give", "<玩家> <載具名稱> [--voucher:true]", "給玩家載具或兌換券", "mtvehicles.givecar", "mtvehicles.givevoucher");
-        a("menu", "", "開啟所有載具的選單（點了就給一台新車）", "mtvehicles.menu");
-        a("restore", "[玩家]", "復原選單：把資料裡的載具拿回成物品", "mtvehicles.restore");
-        a("despawn", "<車牌>", "把世界上的這台車收走（資料保留）", "mtvehicles.despawn");
-        a("delete", "[車牌 | nearby [半徑]]", "刪除載具和資料（不填＝手上那台）", "mtvehicles.delete");
-        a("edit", "", "編輯手上載具的設定", "mtvehicles.edit");
-        a("setowner", "<玩家>", "設定車主", "mtvehicles.setowner");
-        a("fuel", "", "開啟油桶選單", "mtvehicles.benzine");
-        a("givefuel", "<玩家> <燃油>", "給玩家燃油", "mtvehicles.givefuel");
-        a("refill", "", "幫手上的載具加滿油", "mtvehicles.refill");
-        a("repair", "", "修理手上的載具", "mtvehicles.repair");
-        a("vault", "[setup]", "查看或重新連接經濟插件", "mtvehicles.admin");
-        a("language", "", "設定插件語言", "mtvehicles.language", "mtvehicles.admin");
-        a("reload", "", "重新載入設定檔", "mtvehicles.reload");
-        a("version", "", "顯示插件與伺服器版本", "mtvehicles.admin");
-        a("update", "", "更新插件", "mtvehicles.update");
+        p("help", "[{page}]", Message.HELP_HELP);
+        p("list", "[{page}]", Message.HELP_LIST);
+        p("recall", "<{plate}>", Message.HELP_RECALL);
+        p("buy", "<{vehicle}> [--voucher:true]", Message.HELP_NEW_BUY, "mtvehicles.buycar", "mtvehicles.buyvoucher");
+        p("info", "", Message.HELP_INFO);
+        p("trunk", "", Message.HELP_TRUNK);
+        p("public", "", Message.HELP_PUBLIC);
+        p("private", "", Message.HELP_PRIVATE);
+        p("addrider", "<{player}>", Message.HELP_ADD_RIDER);
+        p("removerider", "<{player}>", Message.HELP_REMOVE_RIDER);
+        p("addmember", "<{player}>", Message.HELP_ADD_MEMBER);
+        p("removemember", "<{player}>", Message.HELP_REMOVE_MEMBER);
+        a("give", "<{player}> <{vehicle}> [--voucher:true]", Message.ADMIN_NEW_GIVE, "mtvehicles.givecar", "mtvehicles.givevoucher");
+        a("menu", "", Message.ADMIN_MENU, "mtvehicles.menu");
+        a("restore", "[{player}]", Message.ADMIN_RESTORE, "mtvehicles.restore");
+        a("despawn", "<{plate}>", Message.ADMIN_DESPAWN, "mtvehicles.despawn");
+        a("delete", "[{plate} | nearby [{radius}]]", Message.ADMIN_DELETE, "mtvehicles.delete");
+        a("edit", "", Message.ADMIN_EDIT, "mtvehicles.edit");
+        a("setowner", "<{player}>", Message.ADMIN_SETOWNER, "mtvehicles.setowner");
+        a("fuel", "", Message.ADMIN_FUEL, "mtvehicles.benzine");
+        a("givefuel", "<{player}> <{fuel}>", Message.ADMIN_GIVEFUEL, "mtvehicles.givefuel");
+        a("refill", "", Message.ADMIN_REFILL, "mtvehicles.refill");
+        a("repair", "", Message.ADMIN_REPAIR, "mtvehicles.repair");
+        a("vault", "[setup]", Message.ADMIN_VAULT, "mtvehicles.admin");
+        a("language", "", Message.ADMIN_LANGUAGE, "mtvehicles.language", "mtvehicles.admin");
+        a("reload", "", Message.ADMIN_RELOAD, "mtvehicles.reload");
+        a("version", "", Message.ADMIN_VERSION, "mtvehicles.admin");
+        a("update", "", Message.ADMIN_UPDATE, "mtvehicles.update");
     }
 
     private CommandCatalog() {}

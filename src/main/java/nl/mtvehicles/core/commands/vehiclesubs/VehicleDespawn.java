@@ -23,14 +23,14 @@ public class VehicleDespawn extends MTVSubCommand {
 
         String licensePlate = VehicleUtils.resolvePlate(arguments[1]);
         if (licensePlate == null) {
-            sendMessage("&c找不到車牌 " + arguments[1] + "。車牌就是載具物品說明裡的綠字，可以按 Tab 選。");
+            sendMessage(Message.PLATE_NOT_FOUND, "plate", arguments[1]);
             return true;
         }
         int despawnVehicles;
         try {
             despawnVehicles = VehicleUtils.despawnVehicle(licensePlate);
         } catch (IllegalArgumentException e) {
-            sendMessage("&c找不到車牌 " + arguments[1] + "。");
+            sendMessage(Message.PLATE_NOT_FOUND, "plate", arguments[1]);
             return true;
         }
 

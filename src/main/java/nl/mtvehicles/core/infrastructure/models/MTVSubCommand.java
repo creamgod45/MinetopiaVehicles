@@ -77,6 +77,15 @@ public abstract class MTVSubCommand {
     }
 
     /**
+     * Send a message from the language file with its %placeholders% filled in.
+     * @param message Message (enum)
+     * @param placeholders Pairs of placeholder name (without %) and value
+     */
+    public void sendMessage(Message message, Object... placeholders){
+        this.sender.sendMessage(TextUtils.colorize(ConfigModule.messagesConfig.format(message, placeholders)));
+    }
+
+    /**
      * Check whether the command sender has a permission to use the subcommand
      * @param permission Permission necessary to use the subcommand
      * @return True if sender has the permission

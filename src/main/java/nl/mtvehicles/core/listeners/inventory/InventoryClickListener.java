@@ -269,13 +269,13 @@ public class InventoryClickListener extends MTVListener {
         String plate = VehicleUtils.getLicensePlate(clickedItem);
         if (plate == null || plate.isEmpty()) return;
         if (!nl.mtvehicles.core.infrastructure.vehicle.VehicleIndex.all(plate).isEmpty()) {
-            player.sendMessage(TextUtils.colorize("&c載具 " + plate + " 已經放在世界上，先撿起來或用 /vehicle despawn " + plate + "。"));
+            player.sendMessage(TextUtils.colorize(ConfigModule.messagesConfig.format(Message.RESTORE_ALREADY_PLACED, "plate", plate)));
             return;
         }
         for (ItemStack it : player.getInventory().getContents()) {
             if (it == null || !it.hasItemMeta()) continue;
             if (plate.equals(VehicleUtils.getLicensePlate(it))) {
-                player.sendMessage(TextUtils.colorize("&c你的背包裡已經有載具 " + plate + "。"));
+                player.sendMessage(TextUtils.colorize(ConfigModule.messagesConfig.format(Message.VEHICLE_ALREADY_IN_INVENTORY, "plate", plate)));
                 return;
             }
         }
