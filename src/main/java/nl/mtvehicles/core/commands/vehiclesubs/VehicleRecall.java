@@ -20,12 +20,12 @@ public class VehicleRecall extends MTVSubCommand {
     @Override
     public boolean execute() {
         if (arguments.length < 2) {
-            sendMessage("&c用法：/vehicle recall <車牌>（可按 Tab，或用 /vehicle list 點［收回］）");
+            sendMessage(Message.RECALL_USAGE);
             return true;
         }
         String plate = VehicleUtils.resolvePlate(arguments[1]);
         if (plate == null) {
-            sendMessage("&c找不到車牌 " + arguments[1] + "。用 /vehicle list 看你的載具。");
+            sendMessage(Message.RECALL_PLATE_NOT_FOUND, "plate", arguments[1]);
             return true;
         }
         Vehicle vehicle = VehicleUtils.getVehicle(plate);
@@ -39,13 +39,13 @@ public class VehicleRecall extends MTVSubCommand {
         }
         for (ItemStack it : player.getInventory().getContents()) {
             if (it != null && it.hasItemMeta() && plate.equals(VehicleUtils.getLicensePlate(it))) {
-                sendMessage("&c你的背包裡已經有 " + plate + " 了。");
+                sendMessage(Message.VEHICLE_ALREADY_IN_INVENTORY, "plate", plate);
                 return true;
             }
         }
         Player driver = VehicleUtils.getCurrentDriver(plate);
         if (driver != null && !driver.equals(player)) {
-            sendMessage("&c" + driver.getName() + " 正在開這台車，等他下車再收回。");
+            sendMessage(Message.RECALL_BEING_DRIVEN, "player", driver.getName());
             return true;
         }
         if (player.getInventory().firstEmpty() == -1) {
@@ -54,7 +54,7 @@ public class VehicleRecall extends MTVSubCommand {
         }
         if (!VehicleIndex.all(plate).isEmpty()) VehicleUtils.despawnVehicle(plate);
         player.getInventory().addItem(VehicleUtils.plateItem(plate));
-        sendMessage("&a已把 " + plate + " 收回背包。");
+        sendMessage(Message.RECALL_SUCCESS, "plate", plate);
         return true;
     }
 }

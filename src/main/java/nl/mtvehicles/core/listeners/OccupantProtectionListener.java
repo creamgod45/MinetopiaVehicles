@@ -3,8 +3,11 @@ package nl.mtvehicles.core.listeners;
 import com.destroystokyo.paper.entity.RangedEntity;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import nl.mtvehicles.core.infrastructure.dataconfig.RideSettings;
+import nl.mtvehicles.core.infrastructure.enums.Message;
 import nl.mtvehicles.core.infrastructure.modules.ConfigModule;
+import nl.mtvehicles.core.infrastructure.utils.TextUtils;
 import nl.mtvehicles.core.infrastructure.vehicle.RideRules;
 import nl.mtvehicles.core.infrastructure.vehicle.RideRules.Hurt;
 import nl.mtvehicles.core.infrastructure.vehicle.VehicleModel;
@@ -75,14 +78,14 @@ public class OccupantProtectionListener implements Listener {
         RideRules.Glass glass = w.hit(now, s.windowHits, s.windowRecoverMillis);
         if (glass == RideRules.Glass.HOLDS) {
             int left = w.left(s.windowHits);
-            if (left <= 50) tell(p, now, "車窗快被打破了，還剩 " + left + "%", NamedTextColor.YELLOW);
+            if (left <= 50) tell(p, now, ConfigModule.messagesConfig.format(Message.WINDOW_CRACKING, "percent", left), NamedTextColor.YELLOW);
             return true;
         }
         if (glass == RideRules.Glass.BREAKS) {
             told.remove(p.getUniqueId()); // 剛破的這一下一定要說
             p.playSound(p.getLocation(), Sound.BLOCK_GLASS_BREAK, 1f, 0.8f);
         }
-        tell(p, now, "車窗破了，外面的怪打得到你！" + s.windowRecoverMillis / 1000 + " 秒沒被打才會恢復", NamedTextColor.RED);
+        tell(p, now, ConfigModule.messagesConfig.format(Message.WINDOW_BROKEN, "seconds", s.windowRecoverMillis / 1000), NamedTextColor.RED);
         return false;
     }
 
@@ -90,7 +93,7 @@ public class OccupantProtectionListener implements Listener {
         Long last = told.get(p.getUniqueId());
         if (last != null && now - last < 2000) return;
         told.put(p.getUniqueId(), now);
-        p.sendActionBar(Component.text(text, color));
+        p.sendActionBar(LegacyComponentSerializer.legacySection().deserialize(TextUtils.colorize(text)).colorIfAbsent(color));
     }
 
     private static Hurt kind(EntityDamageEvent e, Player victim) {

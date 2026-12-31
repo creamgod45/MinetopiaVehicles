@@ -36,9 +36,9 @@ public enum Language {
      */
     DE("Deutsch"),
     /**
-     * Chinese
+     * Chinese (Simplified)
      */
-    CN("中國人"),
+    CN("简体中文"),
     /**
      * Turkish
      */
@@ -71,6 +71,10 @@ public enum Language {
      * Polish
      */
     PL("Polski"),
+    /**
+     * Chinese (Traditional) - added by the Folia port
+     */
+    TW("繁體中文"),
     /**
      * Custom language one can create and use
      */

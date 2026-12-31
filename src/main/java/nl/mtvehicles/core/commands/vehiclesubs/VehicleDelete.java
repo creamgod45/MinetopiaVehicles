@@ -27,7 +27,7 @@ public class VehicleDelete extends MTVSubCommand {
 
         if (arguments.length >= 2 && arguments[1].equalsIgnoreCase("nearby")) {
             if (player == null) {
-                sendMessage("&c主控台請用 /vehicle delete <車牌>");
+                sendMessage(Message.DELETE_CONSOLE_USAGE);
                 return true;
             }
             double radius = 5;
@@ -35,7 +35,7 @@ public class VehicleDelete extends MTVSubCommand {
                 try {
                     radius = Double.parseDouble(arguments[2]);
                 } catch (NumberFormatException e) {
-                    sendMessage("&c用法：/vehicle delete nearby [半徑，1～32]");
+                    sendMessage(Message.DELETE_NEARBY_USAGE);
                     return true;
                 }
             }
@@ -49,27 +49,27 @@ public class VehicleDelete extends MTVSubCommand {
                 e.remove();
             }
             if (plates.isEmpty()) {
-                sendMessage("&c附近 " + (int) radius + " 格內沒有載具。");
+                sendMessage(Message.DELETE_NEARBY_NONE, "radius", (int) radius);
                 return true;
             }
             for (String plate : plates) deletePlate(plate);
-            sendMessage("&a已移除並刪除 " + plates.size() + " 台載具：" + String.join(", ", plates));
+            sendMessage(Message.DELETE_NEARBY_DONE, "count", plates.size(), "plates", String.join(", ", plates));
             return true;
         }
 
         if (arguments.length >= 2) {
             String plate = VehicleUtils.resolvePlate(arguments[1]);
             if (plate == null) {
-                sendMessage("&c找不到車牌 " + arguments[1] + "。車牌就是載具物品說明裡的綠字，可以按 Tab 選。");
+                sendMessage(Message.PLATE_NOT_FOUND, "plate", arguments[1]);
                 return true;
             }
             int removed = deletePlate(plate);
-            sendMessage("&a已刪除載具 " + plate + "（移除 " + removed + " 個實體）。");
+            sendMessage(Message.DELETE_PLATE_DONE, "plate", plate, "count", removed);
             return true;
         }
 
         if (player == null) {
-            sendMessage("&c用法：/vehicle delete <車牌>");
+            sendMessage(Message.DELETE_CONSOLE_USAGE);
             return true;
         }
 

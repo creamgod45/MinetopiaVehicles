@@ -86,7 +86,7 @@ public class VehiclePlaceListener extends MTVListener {
         // 同一個車牌在世界上只能有一台（擋住複製出來的同車牌物品）
         if (!nl.mtvehicles.core.infrastructure.vehicle.VehicleIndex.all(license).isEmpty()) {
             event.setCancelled(true);
-            player.sendMessage(TextUtils.colorize("&c載具 " + license + " 已經放在世界上了。"));
+            player.sendMessage(TextUtils.colorize(ConfigModule.messagesConfig.format(Message.VEHICLE_ALREADY_PLACED, "plate", license)));
             return;
         }
 
